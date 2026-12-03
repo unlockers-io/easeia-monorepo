@@ -124,7 +124,7 @@ const PostHeader = ({
             scheduledAt={post.scheduledAt}
             status={post.status}
           />
-          <span className="text-sm text-muted-foreground tabular-nums">
+          <span className="text-sm text-muted-foreground">
             <PostTimingLabel nowMs={nowMs} post={post} />
           </span>
           <RewrittenBadge rewrittenAt={post.rewrittenAt} />

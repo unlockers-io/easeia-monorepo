@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@repo/ui/components/button";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -73,7 +74,9 @@ export const RunPanel = <C extends Counts>({
             run();
           }}
         >
-          {status?.active === true ? "Running…" : runLabel}
+          <SwapLabel alternate="Running…" swapped={status?.active === true}>
+            {runLabel}
+          </SwapLabel>
         </Button>
         {children}
       </div>

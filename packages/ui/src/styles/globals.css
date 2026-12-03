@@ -14,6 +14,60 @@
   no decorative tint. Light only, by decision.
 */
 
+/*
+  next/font matches its Arial fallback to the regular weight only, and the grotesk
+  widens with weight. Size-adjust per weight measured against the font files.
+*/
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  font-weight: 500;
+  src: local("Arial");
+  ascent-override: 93.46%;
+  descent-override: 24.67%;
+  line-gap-override: 0%;
+  size-adjust: 105.21%;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  font-weight: 600;
+  src: local("Arial Bold");
+  ascent-override: 93.46%;
+  descent-override: 24.67%;
+  line-gap-override: 0%;
+  size-adjust: 99.6%;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  font-weight: 700;
+  src: local("Arial Bold");
+  ascent-override: 93.46%;
+  descent-override: 24.67%;
+  line-gap-override: 0%;
+  size-adjust: 101.58%;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  font-weight: 800;
+  src: local("Arial Bold");
+  ascent-override: 93.46%;
+  descent-override: 24.67%;
+  line-gap-override: 0%;
+  size-adjust: 103.65%;
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk Fallback";
+  font-weight: 900;
+  src: local("Arial Bold");
+  ascent-override: 93.46%;
+  descent-override: 24.67%;
+  line-gap-override: 0%;
+  size-adjust: 105.61%;
+}
+
 @layer base {
   button:not(:disabled),
   [role="button"]:not(:disabled) {
@@ -219,7 +273,7 @@
 }
 
 @utility grid-cols-buckets {
-  grid-template-columns: 24px minmax(0, 2fr) 140px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 260px);
+  grid-template-columns: 24px minmax(0, 2fr) 140px 88px minmax(0, 1fr) minmax(0, 260px);
 }
 
 @utility grid-cols-steps {

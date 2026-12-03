@@ -57,7 +57,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
         light: { base: "var(--muted)", highlight: "var(--background)" },
       }}
     >
-      <div className="mx-auto grid min-h-svh max-w-370 grid-cols-1 bg-background text-foreground antialiased md:grid-cols-dashboard-nav">
+      <div className="mx-auto grid min-h-svh max-w-370 grid-cols-1 bg-background text-foreground antialiased max-md:content-start md:grid-cols-dashboard-nav">
         <aside
           aria-label="Dashboard navigation"
           className="flex min-w-0 flex-col border-b border-foreground max-md:gap-2 max-md:px-4 max-md:py-3 md:sticky md:top-0 md:h-svh md:border-r md:border-b-0 md:py-6 md:pr-6 md:pl-8"

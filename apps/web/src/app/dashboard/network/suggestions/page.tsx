@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@repo/ui/components/button";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import { Skeleton } from "skullet/react";
 import { toast } from "sonner";
@@ -157,7 +158,9 @@ const SuggestionsPage = () => {
             }}
             variant="outline"
           >
-            {isFetchingNextPage ? "Loading…" : "Load more"}
+            <SwapLabel alternate="Loading…" swapped={isFetchingNextPage}>
+              Load more
+            </SwapLabel>
           </Button>
         </div>
       ) : null}

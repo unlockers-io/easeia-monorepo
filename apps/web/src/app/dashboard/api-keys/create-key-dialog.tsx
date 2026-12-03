@@ -33,6 +33,7 @@ import { Input } from "@repo/ui/components/input";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
 import { FormFieldError } from "@repo/ui/compositions/form-field-error";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm, useSelector } from "@tanstack/react-form";
@@ -83,7 +84,9 @@ const TokenIssued = ({ token }: { token: string }) => {
           variant="outline"
         >
           {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
-          {copied ? "Copied" : "Copy to clipboard"}
+          <SwapLabel alternate="Copied" swapped={copied}>
+            Copy to clipboard
+          </SwapLabel>
         </Button>
       </div>
       <DialogFooter>
@@ -301,7 +304,9 @@ const CreateKeyDialog = ({ sites }: { sites: ReadonlyArray<SiteOption> }) => {
               <form.Subscribe selector={(state) => state.isSubmitting}>
                 {(pending) => (
                   <Button disabled={pending} type="submit">
-                    {pending ? "Creating…" : "Create"}
+                    <SwapLabel alternate="Creating…" swapped={pending}>
+                      Create
+                    </SwapLabel>
                   </Button>
                 )}
               </form.Subscribe>

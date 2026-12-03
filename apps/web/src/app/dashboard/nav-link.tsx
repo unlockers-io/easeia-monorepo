@@ -34,6 +34,15 @@ const Index = ({ active, value }: { active: boolean; value: string }) => (
   </span>
 );
 
+const Label = ({ children }: { children: ReactNode }) => (
+  <span className="inline-grid">
+    <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-bold">
+      {children}
+    </span>
+    <span className="col-start-1 row-start-1">{children}</span>
+  </span>
+);
+
 const ActiveAwareLink = ({ children, href, index }: Props) => {
   const pathname = usePathname();
   const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
@@ -45,7 +54,7 @@ const ActiveAwareLink = ({ children, href, index }: Props) => {
       href={href}
     >
       <Index active={isActive} value={index} />
-      {children}
+      <Label>{children}</Label>
     </Link>
   );
 };
@@ -55,7 +64,7 @@ const NavLink = ({ children, href, index }: Props) => (
     fallback={
       <Link className={INACTIVE_CLASS} href={href}>
         <Index active={false} value={index} />
-        {children}
+        <Label>{children}</Label>
       </Link>
     }
   >
