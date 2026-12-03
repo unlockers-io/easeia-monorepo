@@ -127,13 +127,17 @@ export const SiteCreateDialog = () => {
                   <Input
                     aria-describedby={field.state.meta.isValid ? undefined : `${id}-domain-error`}
                     aria-invalid={!field.state.meta.isValid}
+                    autoCapitalize="none"
                     autoComplete="url"
+                    autoCorrect="off"
                     id={`${id}-domain`}
+                    inputMode="url"
                     onBlur={field.handleBlur}
                     onChange={(event) => {
                       field.handleChange(event.target.value);
                     }}
                     placeholder="photo-blog.example"
+                    spellCheck={false}
                     value={field.state.value}
                   />
                   <FormFieldError errors={field.state.meta.errors} id={`${id}-domain-error`} />

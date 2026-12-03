@@ -1,7 +1,7 @@
 import "@/styles/globals.css";
 
 import { displayName, origins } from "@repo/identity";
-import { BRAND_INK } from "@repo/ui/lib/brand";
+import { BRAND_PAPER } from "@repo/ui/lib/brand";
 import { cn } from "@repo/ui/lib/utils";
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
@@ -40,7 +40,7 @@ const metadata = {
 } satisfies Metadata;
 
 const viewport = {
-  themeColor: BRAND_INK,
+  themeColor: BRAND_PAPER,
 } satisfies Viewport;
 
 const schibsted = Schibsted_Grotesk({

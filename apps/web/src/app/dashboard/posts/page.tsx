@@ -91,7 +91,7 @@ const PostsPage = async ({ searchParams }: { searchParams: Promise<SearchParams>
         </p>
       </header>
 
-      <Tabs className="overflow-x-auto" value={filter.label}>
+      <Tabs className="overflow-x-auto overscroll-x-contain" value={filter.label}>
         <TabsList>
           {FILTERS.map((f) => (
             <TabsTrigger

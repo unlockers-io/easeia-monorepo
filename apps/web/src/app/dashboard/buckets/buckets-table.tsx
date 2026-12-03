@@ -265,7 +265,7 @@ export const BucketsTable = ({
   }
 
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto overscroll-x-contain">
       <div className="flex min-w-3xl flex-col gap-1">
         <div
           className={`${ROW_GRID} border-b border-border px-2 py-2 text-xs tracking-wide text-muted-foreground uppercase`}
