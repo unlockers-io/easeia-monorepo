@@ -115,14 +115,14 @@ const SuggestionsPage = () => {
                       : new Date(s.suggestedAt).toLocaleString("en-US", { timeZone: "UTC" })}
                   </span>
                 </div>
-                <div className="mt-1 text-sm">
+                <div className="mt-1 text-sm wrap-anywhere">
                   <span className="font-medium">{s.fromPost.site.domain}</span> /{" "}
                   <span>{s.fromPost.title}</span>
                 </div>
-                <div className="mt-0.5 text-sm text-muted-foreground">
+                <div className="mt-0.5 text-sm wrap-anywhere text-muted-foreground">
                   → {s.toPost?.site.domain ?? "(deleted)"} / {s.toPost?.title ?? s.anchorText}
                 </div>
-                <div className="mt-1 text-sm">
+                <div className="mt-1 text-sm wrap-anywhere">
                   Anchor: <span className="font-mono">{s.anchorText}</span>
                 </div>
                 <div className="mt-3 flex gap-2">

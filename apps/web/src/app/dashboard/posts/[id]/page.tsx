@@ -60,7 +60,7 @@ const PostPage = async ({ params }: { params: Promise<{ id: string }> }) => {
       <PostHeader job={latestPublish.get(id) ?? null} post={post} publicPageUrl={publicPageUrl} />
 
       <DeployHookNotice site={post.site} />
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <TaxonomyCard post={post} />
         <RecentJobsCard jobs={jobs} />
       </section>
@@ -114,9 +114,9 @@ const PostHeader = ({
   const nowMs = Date.now();
 
   return (
-    <header className="flex flex-row items-start justify-between gap-4">
-      <div className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
+    <header className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+      <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <PostStatusBadge
             job={job}
             nowMs={nowMs}
@@ -129,9 +129,9 @@ const PostHeader = ({
           </span>
           <RewrittenBadge rewrittenAt={post.rewrittenAt} />
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">{post.title}</h1>
+        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{post.title}</h1>
         <a
-          className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:underline"
+          className="flex w-fit max-w-full items-center gap-1 text-sm wrap-anywhere text-muted-foreground hover:underline"
           href={publicPageUrl}
           rel="noreferrer"
           target="_blank"
@@ -140,7 +140,7 @@ const PostHeader = ({
           <ExternalLink className="size-3.5 shrink-0" />
         </a>
       </div>
-      <div className="flex items-center gap-2">
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
         <RewriteTriggerButton
           aiConfigured={readIntegrations().openai.configured}
           postId={post.id}
@@ -181,8 +181,8 @@ const BadgeList = ({
   ) : (
     <div className="flex flex-wrap gap-1">
       {items.map((item) => (
-        <Badge key={item} variant={variant}>
-          {item}
+        <Badge className="max-w-full justify-start" key={item} title={item} variant={variant}>
+          <span className="truncate">{item}</span>
         </Badge>
       ))}
     </div>
@@ -279,7 +279,7 @@ const SeoInsights = ({ post, publicPageUrl }: { post: PostDetail; publicPageUrl:
         </p>
       </div>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {post.focusKeyword !== null && post.focusKeyword !== "" ? (
           <CardSuspense title="SERP rank">
             <SerpRankCard
@@ -323,7 +323,7 @@ const MoneySiteLinksSection = ({
 const Term = ({ children, label }: { children: React.ReactNode; label: string }) => (
   <>
     <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-    <dd className="col-span-2">{children}</dd>
+    <dd className="col-span-2 min-w-0 wrap-anywhere">{children}</dd>
   </>
 );
 

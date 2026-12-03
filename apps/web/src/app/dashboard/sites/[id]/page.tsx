@@ -99,7 +99,7 @@ const SitePage = async ({ params }: { params: Promise<{ id: string }> }) => {
       <header className="flex flex-col gap-3">
         <div className="flex flex-row flex-wrap items-start justify-between gap-3">
           <div className="flex min-w-0 flex-col gap-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-start gap-2">
               {site.isEnabled ? (
                 <Badge variant="default">Enabled</Badge>
               ) : (
@@ -115,10 +115,10 @@ const SitePage = async ({ params }: { params: Promise<{ id: string }> }) => {
                 </div>
               )}
             </div>
-            <h1 className="text-2xl font-semibold tracking-tight">{site.domain}</h1>
+            <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">{site.domain}</h1>
           </div>
-          <div className="flex flex-row items-center gap-2">
-            <div className="flex flex-col gap-1 text-sm">
+          <div className="flex max-w-full flex-row items-end gap-2">
+            <div className="flex min-w-0 flex-col gap-1 text-sm">
               <label
                 className="text-xs font-medium text-muted-foreground"
                 htmlFor={`money-site-${site.id}`}
@@ -154,7 +154,7 @@ const SitePage = async ({ params }: { params: Promise<{ id: string }> }) => {
         <SiteStatGrid siteId={id} />
       </SkeletonSuspense>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <CardSuspense title="Health checks">
           <HealthChecksCard site={site} />
         </CardSuspense>
@@ -171,7 +171,7 @@ const SitePage = async ({ params }: { params: Promise<{ id: string }> }) => {
         <RecentPostsCard siteId={id} />
       </CardSuspense>
 
-      <section className="grid gap-4 md:grid-cols-2">
+      <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <CardSuspense title="Publish frequency">
           <PublishFrequencyCard siteId={id} />
         </CardSuspense>
@@ -381,7 +381,7 @@ const RecentPostsCard = async ({ siteId }: { siteId: string }) => {
               <TableBody>
                 {posts.map((post) => (
                   <TableRow key={post.id}>
-                    <TableCell>
+                    <TableCell className="max-w-md truncate" title={post.title}>
                       <Link
                         className="font-medium hover:underline"
                         href={`/dashboard/posts/${post.id}`}
@@ -389,7 +389,12 @@ const RecentPostsCard = async ({ siteId }: { siteId: string }) => {
                         {post.title}
                       </Link>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">{post.slug}</TableCell>
+                    <TableCell
+                      className="max-w-xs truncate text-sm text-muted-foreground"
+                      title={post.slug}
+                    >
+                      {post.slug}
+                    </TableCell>
                     <TableCell className="text-sm text-muted-foreground tabular-nums">
                       {post.publishedAt !== null && post.publishedAt !== ""
                         ? formatPostDate(post.publishedAt)

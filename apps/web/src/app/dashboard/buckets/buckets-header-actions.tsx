@@ -276,7 +276,7 @@ const RefillAllButton = ({ aiConfigured }: { aiConfigured: boolean }) => {
 };
 
 export const BucketsHeaderActions = ({ aiConfigured }: { aiConfigured: boolean }) => (
-  <div className="flex items-start gap-2">
+  <div className="flex flex-wrap items-start gap-2">
     <NetworkDefaultsDialog />
     <RefillAllButton aiConfigured={aiConfigured} />
   </div>

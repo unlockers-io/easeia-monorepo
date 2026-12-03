@@ -78,8 +78,8 @@ const MoneySiteDetailView = ({
 
   return (
     <>
-      <div className="mt-4 flex items-start justify-between">
-        <div>
+      <div className="mt-4 flex items-start justify-between gap-4">
+        <div className="min-w-0 wrap-anywhere">
           <h1 className="text-2xl font-semibold">{site.name}</h1>
           <div className="mt-1 text-sm text-muted-foreground">
             <span>{site.domain}</span>
@@ -97,17 +97,17 @@ const MoneySiteDetailView = ({
         <RecrawlMoneySiteButton id={site.id} />
       </div>
 
-      <div className="mt-6 grid grid-cols-4 gap-3">
+      <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(
           [
-            ["Total pages", pages.length],
-            ["Classified", classified],
-            ["Embedded", embeddedPages],
+            ["Total pages", pages.length.toLocaleString()],
+            ["Classified", classified.toLocaleString()],
+            ["Embedded", embeddedPages.toLocaleString()],
             ["Last crawl", crawledLabel(lastCrawledAt, nowMs)],
           ] as const
         ).map(([label, value]) => (
           <div className="rounded border p-3 text-center" key={label}>
-            <div className="text-lg font-semibold">{value}</div>
+            <div className="text-lg font-semibold tabular-nums">{value}</div>
             <div className="text-xs text-muted-foreground">{label}</div>
           </div>
         ))}
@@ -118,12 +118,15 @@ const MoneySiteDetailView = ({
           <li className="rounded border p-3" key={page.id}>
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <div className="truncate font-medium">{page.title || "(no title)"}</div>
+                <div className="truncate font-medium" title={page.title}>
+                  {page.title || "(no title)"}
+                </div>
                 <a
-                  className="truncate text-xs text-muted-foreground hover:underline"
+                  className="block truncate text-xs text-muted-foreground hover:underline"
                   href={page.url}
                   rel="noopener noreferrer"
                   target="_blank"
+                  title={page.url}
                 >
                   {page.url} ↗
                 </a>

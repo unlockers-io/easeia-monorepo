@@ -265,71 +265,77 @@ export const BucketsTable = ({
   }
 
   return (
-    <div className="flex flex-col gap-1">
-      <div
-        className={`${ROW_GRID} border-b border-border px-2 py-2 text-xs tracking-wide text-muted-foreground uppercase`}
-      >
-        <span aria-hidden="true" />
-        <span>Site</span>
-        <span>Bucket</span>
-        <span>Cadence</span>
-        <span>Last → next</span>
-        <span className="text-right">Actions</span>
-      </div>
+    <div className="overflow-x-auto">
+      <div className="flex min-w-3xl flex-col gap-1">
+        <div
+          className={`${ROW_GRID} border-b border-border px-2 py-2 text-xs tracking-wide text-muted-foreground uppercase`}
+        >
+          <span aria-hidden="true" />
+          <span>Site</span>
+          <span>Bucket</span>
+          <span>Cadence</span>
+          <span>Last → next</span>
+          <span className="text-right">Actions</span>
+        </div>
 
-      {rows.map((row) => {
-        const isOpen = expanded.has(row.siteId);
-        const cadenceLabel = row.cadenceDays === null ? "—" : `every ${row.cadenceDays}d`;
+        {rows.map((row) => {
+          const isOpen = expanded.has(row.siteId);
+          const cadenceLabel = row.cadenceDays === null ? "—" : `every ${row.cadenceDays}d`;
 
-        return (
-          <div className="flex flex-col deferred-bucket-row" key={row.siteId}>
-            <div className={`${ROW_GRID} rounded-md px-2 py-3 hover:bg-muted/40`}>
-              <button
-                aria-expanded={isOpen}
-                aria-label={`Drafts for ${row.siteDomain}`}
-                className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted"
-                disabled={!ready}
-                onClick={() => {
-                  setExpanded((s) => toggleExpanded(s, row.siteId));
-                }}
-                type="button"
-              >
-                {isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}
-              </button>
-
-              <div className="flex min-w-0 flex-col">
-                <Link
-                  className="truncate text-sm font-medium hover:underline"
-                  href={`/dashboard/sites/${row.siteId}`}
+          return (
+            <div className="flex flex-col deferred-bucket-row" key={row.siteId}>
+              <div className={`${ROW_GRID} rounded-md px-2 py-3 hover:bg-muted/40`}>
+                <button
+                  aria-expanded={isOpen}
+                  aria-label={`Drafts for ${row.siteDomain}`}
+                  className="flex size-6 items-center justify-center rounded text-muted-foreground hover:bg-muted"
+                  disabled={!ready}
+                  onClick={() => {
+                    setExpanded((s) => toggleExpanded(s, row.siteId));
+                  }}
+                  type="button"
                 >
-                  {row.siteDomain}
-                </Link>
-                <RowBadges row={row} />
+                  {isOpen ? (
+                    <ChevronDown className="size-4" />
+                  ) : (
+                    <ChevronRight className="size-4" />
+                  )}
+                </button>
+
+                <div className="flex min-w-0 flex-col">
+                  <Link
+                    className="truncate text-sm font-medium hover:underline"
+                    href={`/dashboard/sites/${row.siteId}`}
+                  >
+                    {row.siteDomain}
+                  </Link>
+                  <RowBadges row={row} />
+                </div>
+
+                <BucketBar isLow={row.needsRefill} supply={row.supply} target={row.bucketTarget} />
+
+                <span className="text-sm text-muted-foreground">{cadenceLabel}</span>
+
+                <span className="text-sm text-muted-foreground">
+                  {lastPublishLabel(row.lastAutoPublishedAt, nowMs)} →{" "}
+                  {nextPublishLabel(row.nextDueAt, nowMs)}
+                </span>
+
+                <div className="flex justify-end">
+                  <RowActions
+                    aiConfigured={aiConfigured}
+                    bucketTarget={row.bucketTarget}
+                    draftsCount={row.draftsCount}
+                    siteId={row.siteId}
+                  />
+                </div>
               </div>
 
-              <BucketBar isLow={row.needsRefill} supply={row.supply} target={row.bucketTarget} />
-
-              <span className="text-sm text-muted-foreground">{cadenceLabel}</span>
-
-              <span className="text-sm text-muted-foreground">
-                {lastPublishLabel(row.lastAutoPublishedAt, nowMs)} →{" "}
-                {nextPublishLabel(row.nextDueAt, nowMs)}
-              </span>
-
-              <div className="flex justify-end">
-                <RowActions
-                  aiConfigured={aiConfigured}
-                  bucketTarget={row.bucketTarget}
-                  draftsCount={row.draftsCount}
-                  siteId={row.siteId}
-                />
-              </div>
+              {isOpen ? <ExpandedDrafts nowMs={nowMs} row={row} /> : null}
             </div>
-
-            {isOpen ? <ExpandedDrafts nowMs={nowMs} row={row} /> : null}
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
     </div>
   );
 };

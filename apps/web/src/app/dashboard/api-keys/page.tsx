@@ -34,7 +34,7 @@ const ApiKeysPage = async () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-row items-end justify-between gap-4">
+      <header className="flex flex-row flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">API Keys</h1>
           <p className="text-sm text-muted-foreground">
@@ -70,10 +70,12 @@ const ApiKeysPage = async () => {
               <TableBody>
                 {keys.map((key) => (
                   <TableRow key={key.id}>
-                    <TableCell className="font-medium">{key.name}</TableCell>
+                    <TableCell className="max-w-xs truncate font-medium" title={key.name}>
+                      {key.name}
+                    </TableCell>
                     <TableCell className="font-mono text-xs">{key.prefix}…</TableCell>
                     <TableCell>
-                      <div className="flex flex-wrap gap-1">
+                      <div className="flex min-w-64 flex-wrap gap-1">
                         {key.scopes.map((s) => (
                           <Badge key={s} variant="secondary">
                             {s}

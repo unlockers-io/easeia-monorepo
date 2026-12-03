@@ -41,12 +41,12 @@ const JobDetailPage = async ({ params }: { params: Promise<{ id: string }> }) =>
       </div>
 
       <header className="flex flex-col gap-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <JobStatusBadge status={job.status} />
           <JobKindBadge kind={job.kind} />
           <code className="text-xs text-muted-foreground">{job.id}</code>
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">
+        <h1 className="text-2xl font-semibold tracking-tight wrap-anywhere">
           <JobTitle post={job.post} site={job.site} />
         </h1>
       </header>

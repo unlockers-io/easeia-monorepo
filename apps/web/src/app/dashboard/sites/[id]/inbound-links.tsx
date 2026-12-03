@@ -49,7 +49,7 @@ export const InboundLinksCard = async ({ siteId }: { siteId: string }) => {
               <TableBody>
                 {links.map((l) => (
                   <TableRow key={l.id}>
-                    <TableCell className="text-sm">
+                    <TableCell className="max-w-xs truncate text-sm" title={l.fromPost.title}>
                       <Link className="hover:underline" href={`/dashboard/posts/${l.fromPost.id}`}>
                         {l.fromPost.title}
                       </Link>
@@ -58,7 +58,7 @@ export const InboundLinksCard = async ({ siteId }: { siteId: string }) => {
                     <TableCell className="max-w-xs truncate text-sm">
                       {l.anchorText || <span className="text-muted-foreground">—</span>}
                     </TableCell>
-                    <TableCell className="text-sm">
+                    <TableCell className="max-w-xs truncate text-sm" title={l.toPost?.title}>
                       {l.toPost ? (
                         <Link className="hover:underline" href={`/dashboard/posts/${l.toPost.id}`}>
                           {l.toPost.title}
