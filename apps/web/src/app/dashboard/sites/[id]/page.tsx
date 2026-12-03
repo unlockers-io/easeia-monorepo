@@ -395,7 +395,7 @@ const RecentPostsCard = async ({ siteId }: { siteId: string }) => {
                     >
                       {post.slug}
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground tabular-nums">
+                    <TableCell className="text-sm text-muted-foreground">
                       {post.publishedAt !== null && post.publishedAt !== ""
                         ? formatPostDate(post.publishedAt)
                         : "—"}

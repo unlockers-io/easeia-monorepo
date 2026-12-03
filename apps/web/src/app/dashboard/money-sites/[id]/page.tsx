@@ -107,7 +107,7 @@ const MoneySiteDetailView = ({
           ] as const
         ).map(([label, value]) => (
           <div className="rounded border p-3 text-center" key={label}>
-            <div className="text-lg font-semibold tabular-nums">{value}</div>
+            <div className="text-lg font-semibold">{value}</div>
             <div className="text-xs text-muted-foreground">{label}</div>
           </div>
         ))}

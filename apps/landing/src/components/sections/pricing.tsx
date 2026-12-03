@@ -53,9 +53,7 @@ const Pricing = () => (
             {tier.description}
           </p>
           <div className="mt-4 border-t border-foreground pt-3">
-            <p className="text-5xl leading-none font-black tracking-hero tabular-nums">
-              {tier.price}
-            </p>
+            <p className="text-5xl leading-none font-black tracking-hero">{tier.price}</p>
             <p className="mt-2 text-sm font-semibold text-muted-foreground">{tier.detail}</p>
           </div>
           <ul className="mt-5 mb-6 text-sm">

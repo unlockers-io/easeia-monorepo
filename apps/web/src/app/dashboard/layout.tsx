@@ -67,7 +67,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
               <Logo className="text-xl" />
             </Link>
             <Link
-              className="inline-flex min-h-9 items-center bg-primary px-3 text-sm font-bold text-primary-foreground hover:bg-primary/85 active:bg-primary/85 md:hidden"
+              className="inline-flex min-h-9 items-center bg-primary px-3 text-sm font-bold text-primary-foreground hover:bg-primary/85 active:translate-y-px active:bg-primary/85 md:hidden"
               href="/dashboard/posts/new"
             >
               New post
@@ -94,7 +94,7 @@ const Layout = ({ children }: { children: ReactNode }) => {
               <SignOutButton />
             </div>
             <Link
-              className="flex min-h-11 items-center justify-center bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/85 active:bg-primary/85"
+              className="flex min-h-11 items-center justify-center bg-primary px-4 text-sm font-bold text-primary-foreground hover:bg-primary/85 active:translate-y-px active:bg-primary/85"
               href="/dashboard/posts/new"
             >
               New post

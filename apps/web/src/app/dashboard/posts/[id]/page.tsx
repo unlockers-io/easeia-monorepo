@@ -245,7 +245,7 @@ const RecentJobsCard = ({ jobs }: { jobs: Awaited<ReturnType<typeof listJobs>>["
                   <JobStatusBadge status={job.status} />
                 </TableCell>
                 <TableCell className="text-sm tabular-nums">{job.attempts}</TableCell>
-                <TableCell className="text-right text-sm text-muted-foreground tabular-nums">
+                <TableCell className="text-right text-sm text-muted-foreground">
                   {new Date(job.createdAt).toLocaleString()}
                 </TableCell>
               </TableRow>

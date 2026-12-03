@@ -83,7 +83,7 @@ const ApiKeysPage = async () => {
                         ))}
                       </div>
                     </TableCell>
-                    <TableCell className="text-xs text-muted-foreground tabular-nums">
+                    <TableCell className="text-xs text-muted-foreground">
                       {key.lastUsed ? new Date(key.lastUsed).toLocaleString() : "—"}
                     </TableCell>
                     <TableCell>

@@ -36,7 +36,7 @@ export const PublishFrequencyCard = async ({ siteId }: { siteId: string }) => {
               />
               <span
                 className={cn(
-                  "flex w-0 justify-center text-xs whitespace-nowrap text-muted-foreground tabular-nums",
+                  "flex w-0 justify-center text-xs whitespace-nowrap text-muted-foreground",
                   index % 3 !== 0 && "max-sm:invisible",
                 )}
               >

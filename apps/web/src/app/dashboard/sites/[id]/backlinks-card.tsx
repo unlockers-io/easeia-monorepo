@@ -75,7 +75,7 @@ export const BacklinksCard = async ({ siteId }: { siteId: string }) => {
                     >
                       {s.referringUrl}
                     </a>
-                    <span className="text-xs text-muted-foreground tabular-nums">
+                    <span className="text-xs text-muted-foreground">
                       {s.observedAt.toLocaleDateString()}
                     </span>
                   </li>

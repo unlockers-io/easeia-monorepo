@@ -64,7 +64,7 @@ const StatCell = ({ item }: { item: StatItem }) => {
     >
       <div className="flex min-w-0 flex-col py-4 md:pr-4">
         <p
-          className={`truncate tabular-nums ${VALUE_CLASS[emphasis]} ${TONE_CLASS[tone]}`}
+          className={`truncate ${VALUE_CLASS[emphasis]} ${TONE_CLASS[tone]}`}
           title={typeof item.value === "string" ? item.value : undefined}
         >
           {item.value}
