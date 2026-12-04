@@ -3,10 +3,7 @@ import * as React from "react";
 
 const Table = ({ className, ...props }: React.ComponentProps<"table">) => {
   return (
-    <div
-      data-slot="table-container"
-      className="relative w-full overflow-x-auto overscroll-x-contain"
-    >
+    <div data-slot="table-container" className="relative w-full overflow-x-auto">
       <table
         data-slot="table"
         className={cn("w-full caption-bottom text-sm", className)}
