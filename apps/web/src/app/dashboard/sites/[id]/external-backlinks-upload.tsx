@@ -3,6 +3,7 @@
 import { Button } from "@repo/ui/components/button";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { useId, useRef, useState, useTransition } from "react";
 
@@ -97,7 +98,9 @@ export const ExternalBacklinksUpload = ({
             type="file"
           />
           <Button disabled={!file || isCsvPending} size="sm" type="submit" variant="outline">
-            {isCsvPending ? "Importing…" : "Import"}
+            <SwapLabel alternate="Importing…" swapped={isCsvPending}>
+              Import
+            </SwapLabel>
           </Button>
         </div>
         <p className="text-xs text-muted-foreground" id={`${inputId}-help`}>
@@ -127,7 +130,9 @@ export const ExternalBacklinksUpload = ({
             type="button"
             variant="outline"
           >
-            {isApiPending ? "Starting…" : "Auto-import from Search Console"}
+            <SwapLabel alternate="Starting…" swapped={isApiPending}>
+              Auto-import from Search Console
+            </SwapLabel>
           </Button>
         </div>
         <p className="text-xs text-muted-foreground">

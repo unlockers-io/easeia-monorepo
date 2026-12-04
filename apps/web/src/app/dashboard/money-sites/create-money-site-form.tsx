@@ -101,11 +101,14 @@ export const CreateMoneySiteForm = () => {
                 aria-invalid={!field.state.meta.isValid}
                 aria-label={label}
                 aria-required={name !== "contentPathPrefix"}
+                autoCapitalize={name === "name" ? undefined : "none"}
+                autoCorrect={name === "name" ? undefined : "off"}
                 onBlur={field.handleBlur}
                 onChange={(event) => {
                   field.handleChange(event.target.value);
                 }}
                 placeholder={placeholder}
+                spellCheck={name === "name"}
                 value={field.state.value}
               />
               <FormFieldError errors={field.state.meta.errors} id={`money-site-${name}-error`} />

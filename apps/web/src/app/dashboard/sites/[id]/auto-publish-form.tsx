@@ -19,6 +19,7 @@ import { Switch } from "@repo/ui/components/switch";
 import { Textarea } from "@repo/ui/components/textarea";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm, useSelector } from "@tanstack/react-form";
@@ -287,7 +288,9 @@ export const AutoPublishForm = (props: AutoPublishFormProps) => {
         <form.Subscribe selector={(state) => state.isSubmitting}>
           {(pending) => (
             <Button disabled={pending} size="sm" type="submit">
-              {pending ? "Saving…" : "Save"}
+              <SwapLabel alternate="Saving…" swapped={pending}>
+                Save
+              </SwapLabel>
             </Button>
           )}
         </form.Subscribe>

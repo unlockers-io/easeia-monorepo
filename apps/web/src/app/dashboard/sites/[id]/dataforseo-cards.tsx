@@ -131,7 +131,7 @@ export const OnPageAuditCard = async ({ siteId, url }: { siteId: string; url: st
       }
       title="Homepage audit"
     >
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <ul className="flex flex-col gap-2 text-sm">
           <Fact label="Word count" value={audit.wordCount?.toLocaleString() ?? "—"} />
           <Fact label="Images" value={audit.imagesCount?.toLocaleString() ?? "—"} />

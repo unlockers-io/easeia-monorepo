@@ -23,6 +23,7 @@ import {
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
 import { FormFieldError } from "@repo/ui/compositions/form-field-error";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
@@ -126,13 +127,17 @@ export const SiteCreateDialog = () => {
                   <Input
                     aria-describedby={field.state.meta.isValid ? undefined : `${id}-domain-error`}
                     aria-invalid={!field.state.meta.isValid}
+                    autoCapitalize="none"
                     autoComplete="url"
+                    autoCorrect="off"
                     id={`${id}-domain`}
+                    inputMode="url"
                     onBlur={field.handleBlur}
                     onChange={(event) => {
                       field.handleChange(event.target.value);
                     }}
                     placeholder="photo-blog.example"
+                    spellCheck={false}
                     value={field.state.value}
                   />
                   <FormFieldError errors={field.state.meta.errors} id={`${id}-domain-error`} />
@@ -198,7 +203,9 @@ export const SiteCreateDialog = () => {
             <form.Subscribe selector={(state) => state.isSubmitting || isNavigating}>
               {(pending) => (
                 <Button disabled={pending} type="submit">
-                  {pending ? "Adding site…" : "Create site"}
+                  <SwapLabel alternate="Adding site…" swapped={pending}>
+                    Create site
+                  </SwapLabel>
                 </Button>
               )}
             </form.Subscribe>

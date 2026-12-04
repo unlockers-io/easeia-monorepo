@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@repo/ui/components/button";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
@@ -66,14 +67,16 @@ export const RunPanel = <C extends Counts>({
       <h1 className="text-2xl font-semibold">{title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">{description}</p>
 
-      <div className="mt-6 flex items-center gap-3">
+      <div className="mt-6 flex flex-wrap items-center gap-3">
         <Button
           disabled={!ready || busy || status?.active === true}
           onClick={() => {
             run();
           }}
         >
-          {status?.active === true ? "Running…" : runLabel}
+          <SwapLabel alternate="Running…" swapped={status?.active === true}>
+            {runLabel}
+          </SwapLabel>
         </Button>
         {children}
       </div>
@@ -106,7 +109,8 @@ const RunProgress = <C extends Counts>({ counts, ended, phase, rows }: RunProgre
       <div className="flex items-baseline justify-between gap-4 py-1" key={label}>
         <span className="text-sm">{label}</span>
         <span className="font-mono text-sm tabular-nums">
-          {done} / {total} ({total === 0 ? 0 : Math.round((done / total) * 100)}%)
+          {done.toLocaleString()} / {total.toLocaleString()} (
+          {total === 0 ? 0 : Math.round((done / total) * 100)}%)
         </span>
       </div>
     ))}

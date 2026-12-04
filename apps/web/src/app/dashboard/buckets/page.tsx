@@ -109,7 +109,7 @@ const BucketsContent = async () => {
       )}
       <AutoRefresh inflight={totalInflight} />
       <Card>
-        <CardHeader className="flex flex-row items-start justify-between gap-4">
+        <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
             <CardTitle>
               <h2>Network buckets</h2>
@@ -133,7 +133,7 @@ const BucketsContent = async () => {
 
 const BucketsSkeleton = () => (
   <Card>
-    <CardHeader className="flex flex-row items-start justify-between gap-4">
+    <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-4">
       <div className="flex flex-col gap-1">
         <CardTitle>
           <h2>Network buckets</h2>

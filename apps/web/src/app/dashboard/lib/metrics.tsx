@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export const Stat = ({ label, value }: { label: string; value: string }) => (
   <div className="flex flex-col gap-1">
     <dt className="text-xs font-medium text-muted-foreground">{label}</dt>
-    <dd className="text-2xl font-semibold tabular-nums">{value}</dd>
+    <dd className="text-2xl font-semibold">{value}</dd>
   </div>
 );
 

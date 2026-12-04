@@ -91,11 +91,11 @@ const SitesContent = async ({ searchParams }: { searchParams: Promise<SearchPara
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-row items-start justify-between gap-4">
+      <div className="flex flex-row flex-wrap items-start justify-between gap-4">
         <p className="text-sm text-muted-foreground">
           {hasFilters
             ? `${sites.length} of ${totalCount} sites shown.`
-            : `${totalCount} Astro sites under management.`}
+            : `${totalCount} Astro ${totalCount === 1 ? "site" : "sites"} under management.`}
         </p>
         <GscBackfillAllButton />
       </div>
@@ -109,7 +109,7 @@ const SitesContent = async ({ searchParams }: { searchParams: Promise<SearchPara
 
 const SitesSkeleton = () => (
   <div className="flex flex-col gap-4">
-    <div className="flex flex-row items-start justify-between gap-4">
+    <div className="flex flex-row flex-wrap items-start justify-between gap-4">
       <p className="text-sm text-muted-foreground">12 Astro sites under management.</p>
       <GscBackfillAllButton />
     </div>

@@ -14,6 +14,7 @@ import { Input } from "@repo/ui/components/input";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
 import { FormFieldError } from "@repo/ui/compositions/form-field-error";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useRouter } from "next/navigation";
@@ -116,7 +117,9 @@ export const ProfileForm = ({ email, name }: { email: string; name: string }) =>
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(pending) => (
                 <Button disabled={pending} type="submit">
-                  {pending ? "Saving…" : "Save profile"}
+                  <SwapLabel alternate="Saving…" swapped={pending}>
+                    Save profile
+                  </SwapLabel>
                 </Button>
               )}
             </form.Subscribe>

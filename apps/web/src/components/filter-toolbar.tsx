@@ -132,6 +132,7 @@ export const FilterToolbar = <TData extends object>({
         <SearchIcon />
         <Input
           disabled={!ready}
+          enterKeyHint="search"
           onChange={(event) => {
             filters.setSearchInput(event.target.value);
           }}

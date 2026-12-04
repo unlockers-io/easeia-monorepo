@@ -58,8 +58,12 @@ export const MoneySiteDropdown = ({
       onValueChange={handleChange}
       value={optimisticValue}
     >
-      <SelectTrigger id={id}>
-        <SelectValue />
+      <SelectTrigger className="max-w-full" id={id}>
+        <SelectValue>
+          {(value: string | null) => (
+            <span className="truncate">{items.find((item) => item.value === value)?.label}</span>
+          )}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {items.map((item) => (

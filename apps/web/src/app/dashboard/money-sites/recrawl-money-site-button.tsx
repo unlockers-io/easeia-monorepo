@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@repo/ui/components/button";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { useTransition } from "react";
 import { toast } from "sonner";
@@ -33,7 +34,9 @@ export const RecrawlMoneySiteButton = ({ id }: { id: string }) => {
       size="sm"
       variant="outline"
     >
-      {pending ? "Queueing…" : "Re-crawl"}
+      <SwapLabel alternate="Queueing…" swapped={pending}>
+        Re-crawl
+      </SwapLabel>
     </Button>
   );
 };

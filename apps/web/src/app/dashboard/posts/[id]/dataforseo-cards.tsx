@@ -55,7 +55,7 @@ export const SerpRankCard = async ({
       <CardContent className="flex flex-col gap-4">
         {result.matched ? (
           <div className="flex items-baseline gap-3">
-            <p className="text-4xl font-semibold tabular-nums">#{result.matched.rank}</p>
+            <p className="text-4xl font-semibold">#{result.matched.rank}</p>
             <p className="text-sm text-muted-foreground">in top 20 organic results</p>
           </div>
         ) : (

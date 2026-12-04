@@ -93,7 +93,7 @@ const ConnectionCard = async ({ userId }: { userId: string }) => {
             <code className="text-caption-sm">webmasters.readonly</code>
           </Term>
           <Term label="Access token expires">
-            <span className="tabular-nums">{new Date(connection.expiresAt).toLocaleString()}</span>
+            <span className="">{new Date(connection.expiresAt).toLocaleString()}</span>
           </Term>
         </dl>
         <div className="flex items-center gap-2">

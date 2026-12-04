@@ -6,6 +6,7 @@ import { Input } from "@repo/ui/components/input";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
 import { FormFieldError } from "@repo/ui/compositions/form-field-error";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm, useSelector } from "@tanstack/react-form";
 import Link from "next/link";
@@ -136,7 +137,9 @@ const WaitlistForm = () => {
           </form.Field>
         </div>
         <Button aria-busy={submitting} disabled={submitting} size="lg" type="submit">
-          {submitting ? "Joining…" : "Join the cloud waitlist"}
+          <SwapLabel alternate="Joining…" swapped={submitting}>
+            Join the cloud waitlist
+          </SwapLabel>
         </Button>
         <p className="text-sm text-muted-foreground" id="waitlist-privacy">
           Your email is used for Cloud launch updates.{" "}

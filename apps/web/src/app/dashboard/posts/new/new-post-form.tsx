@@ -20,6 +20,7 @@ import { Textarea } from "@repo/ui/components/textarea";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
 import { FormFieldError } from "@repo/ui/compositions/form-field-error";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
@@ -357,7 +358,9 @@ export const NewPostForm = ({ sites }: { sites: ReadonlyArray<SiteOption> }) => 
         <form.Subscribe selector={(state) => state.isSubmitting || isNavigating}>
           {(pending) => (
             <Button disabled={pending} type="submit">
-              {pending ? "Saving…" : "Save"}
+              <SwapLabel alternate="Saving…" swapped={pending}>
+                Save
+              </SwapLabel>
             </Button>
           )}
         </form.Subscribe>

@@ -86,14 +86,17 @@ const PostsPage = async ({ searchParams }: { searchParams: Promise<SearchParams>
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold tracking-tight">Posts</h1>
-        <p className="text-sm text-muted-foreground">{total} posts across the network.</p>
+        <p className="text-sm text-muted-foreground">
+          {total.toLocaleString()} {total === 1 ? "post" : "posts"} across the network.
+        </p>
       </header>
 
-      <Tabs value={filter.label}>
+      <Tabs className="overflow-x-auto overscroll-x-contain" value={filter.label}>
         <TabsList>
           {FILTERS.map((f) => (
             <TabsTrigger
               key={f.label}
+              nativeButton={false}
               render={
                 <Link
                   href={f.status ? `/dashboard/posts?status=${f.status}` : "/dashboard/posts"}
@@ -114,7 +117,7 @@ const PostsPage = async ({ searchParams }: { searchParams: Promise<SearchParams>
             <h2>{filter.label} posts</h2>
           </CardTitle>
           <CardDescription>
-            {posts.length} of {total} shown.
+            {posts.length.toLocaleString()} of {total.toLocaleString()} shown.
           </CardDescription>
         </CardHeader>
         <CardContent>

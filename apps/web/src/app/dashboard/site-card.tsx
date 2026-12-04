@@ -20,7 +20,7 @@ const PRIORITY_CLASS = {
 
 const Figure = ({ label, value }: { label: string; value: string }) => (
   <div className="pr-3">
-    <dd className="text-heading-sm font-extrabold tracking-display tabular-nums">{value}</dd>
+    <dd className="text-heading-sm font-extrabold tracking-display">{value}</dd>
     <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
   </div>
 );
@@ -39,7 +39,7 @@ const AttentionRow = ({ card }: { card: SiteCardModel }) => {
     <article className="grid gap-4 border-b border-border py-5 md:grid-cols-site-detail md:gap-x-4">
       <div className="flex items-baseline gap-4 md:block">
         <p
-          className={`text-5xl font-extrabold tracking-tighter tabular-nums md:text-display md:leading-display-compact ${STANDING_TEXT[standing]}`}
+          className={`text-5xl font-extrabold tracking-tighter md:text-display md:leading-display-compact ${STANDING_TEXT[standing]}`}
         >
           {score ?? "—"}
         </p>

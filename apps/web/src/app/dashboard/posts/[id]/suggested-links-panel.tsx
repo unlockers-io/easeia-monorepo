@@ -87,8 +87,11 @@ export const SuggestedLinksPanel = ({ postId }: { postId: string }) => {
       {(suggestions) => (
         <ul className="space-y-2">
           {suggestions.map((s) => (
-            <li className="flex items-center justify-between rounded border p-2" key={s.id}>
-              <div>
+            <li
+              className="flex flex-wrap items-center justify-between gap-2 rounded border p-2"
+              key={s.id}
+            >
+              <div className="min-w-0 wrap-anywhere">
                 <div className="text-xs text-muted-foreground">{s.type}</div>
                 <div className="text-sm">
                   {s.toPost?.title ?? "(missing target)"} ·{" "}
@@ -96,7 +99,7 @@ export const SuggestedLinksPanel = ({ postId }: { postId: string }) => {
                 </div>
                 <div className="font-mono text-xs">{s.anchorText}</div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex shrink-0 gap-2">
                 <Button
                   onClick={() => {
                     decide({ action: "approve", id: s.id });
