@@ -1,15 +1,31 @@
 import "dotenv/config";
 
 import { JobKind, JobStatus, createPrismaClient } from "@repo/db";
-import type { Niche, PostStatus } from "@repo/db";
 import { recordSeedPost } from "@repo/posts";
 
 import { seedAdmin } from "./admin";
+import {
+  ALL_NICHES,
+  LONG_DOMAIN,
+  LONG_ERROR,
+  LONG_URL,
+  SITES,
+  SNAPSHOT_DAYS,
+  SPECIAL_SNAPSHOTS,
+  STATUSES,
+  TITLES,
+  TOPIC_HINTS,
+  ago,
+  bulkSnapshot,
+  cycle,
+  rowValue,
+} from "./worst-fixtures";
 
-const prisma = createPrismaClient(process.env.DATABASE_URL ?? "");
+const DATABASE_URL = process.env.DATABASE_URL ?? "";
+const prisma = createPrismaClient(DATABASE_URL);
 
 const requireWorstDatabase = () => {
-  const databaseUrl = new URL(process.env.DATABASE_URL ?? "");
+  const databaseUrl = new URL(DATABASE_URL);
 
   if (
     process.env.DEMO_SEED !== "true" ||
@@ -20,7 +36,9 @@ const requireWorstDatabase = () => {
       "Worst-case seed requires DEMO_SEED=true and a local database whose name ends in _worst_demo.",
     );
   }
+};
 
+const setWorstAdmin = () => {
   const password = process.env.DEMO_ADMIN_PASSWORD;
 
   if (password === undefined || password.length < 12) {
@@ -31,77 +49,6 @@ const requireWorstDatabase = () => {
   process.env.SEED_ADMIN_NAME = "Aleksandra Wiśniewska-Kowalczyk";
   process.env.SEED_ADMIN_PASSWORD = password;
 };
-
-const ago = (days: number) => new Date(Date.now() - days * 86_400_000);
-
-const rowValue = <T>(index: number, first: T, second: T, rest: T): T => {
-  if (index === 0) {
-    return first;
-  }
-
-  return index === 1 ? second : rest;
-};
-
-const ALL_NICHES: Array<Niche> = [
-  "PHOTOGRAPHY",
-  "VIDEOGRAPHY",
-  "FILM",
-  "AUDIO",
-  "ARCHITECTURE",
-  "REAL_ESTATE",
-  "FASHION",
-  "CULTURE",
-  "EVENTS",
-  "WEDDING",
-  "PORTRAIT",
-  "COMMERCIAL",
-  "TECH",
-  "LIFESTYLE",
-  "TRAVEL",
-  "FOOD",
-  "BUSINESS",
-];
-
-const LONG_DOMAIN =
-  "fotografia-de-casamentos-e-eventos-corporativos-em-lisboa.northwind-industries-holdings.example";
-
-const LONG_URL =
-  "https://example.com/workspaces/acme/projects/q3-launch/docs/9f8e7d6c5b4a?tab=comments&filter=unresolved&utm_source=newsletter&utm_campaign=2026-autumn-destination-weddings";
-
-const LONG_ERROR = `PrismaClientKnownRequestError: Invalid \`prisma.post.update()\` invocation in /app/apps/worker/dist/handlers/publish-9f8e7d6c5b4a4c3d8e2f1a0b9c8d7e6f.mjs:1284:42\n\nUnique constraint failed on the fields: (\`siteId\`,\`slug\`)\n    at async Object.completePublish (/app/packages/posts/src/transitions.ts:211:9)\n    at async fetch ${LONG_URL}`;
-
-const TOPIC_HINTS =
-  "Focus on destination weddings in coastal Portugal, elopements in the Douro valley and editorial portraits shot on medium format film. ".repeat(
-    15,
-  );
-
-const TITLES = [
-  "Donaudampfschifffahrtsgesellschaftskapitänswitwe: Hochzeitsfotografie und Veranstaltungsdokumentation für anspruchsvolle Paare an der Donau im Spätsommer 2026",
-  "A",
-  "🦊 Fox on film: 👩🏽‍💻 a field test",
-  "نور الهدى عبد الرحمن: دليل التصوير في ضوء النهار",
-  "王秀英的自然光人像摄影完全指南",
-  "<script>alert(1)</script> &amp; **bold** portraits",
-  "Đặng Thị Ngọc Hân chụp ảnh cưới ở Đà Nẵng",
-  "Paramètres de confidentialité et de sécurité pour photographes d'événements",
-];
-
-const STATUSES: Array<PostStatus> = ["DRAFT", "SCHEDULED", "PUBLISHED", "FAILED", "ARCHIVED"];
-
-const SITES = [
-  { domain: LONG_DOMAIN, niches: ALL_NICHES, posts: 1284 },
-  { domain: "x.example", niches: [] as Array<Niche>, posts: 1 },
-  {
-    domain: "xn--fotografa-de-bodas-en-mlaga-y-la-costa-del-sol-bcd4dxb.example",
-    niches: ALL_NICHES.slice(0, 3),
-    posts: 0,
-  },
-  ...Array.from({ length: 37 }, (_, index) => ({
-    domain: `rede-${index + 4}.example`,
-    niches: ALL_NICHES.slice(index % 17, (index % 17) + 2),
-    posts: 0,
-  })),
-];
 
 const seedSites = async () => {
   await prisma.moneySite.createMany({
@@ -136,9 +83,13 @@ const seedSites = async () => {
       id: `worst-money-page-${index}`,
       lastCrawledAt: index % 5 === 0 ? null : ago(index % 400),
       moneySiteId: "worst-money-long",
-      niches: index % 4 === 0 ? ALL_NICHES : [],
-      tags: index % 4 === 0 ? ["customer-feedback-from-enterprise-onboarding", "q3", "urgent"] : [],
-      title: TITLES[index % TITLES.length] ?? "Untitled",
+      ...(index % 4 === 0
+        ? {
+            niches: ALL_NICHES,
+            tags: ["customer-feedback-from-enterprise-onboarding", "q3", "urgent"],
+          }
+        : { niches: [], tags: [] }),
+      title: cycle(TITLES, index, "Untitled"),
       url: `${LONG_URL}&page=${index}`,
     })),
     skipDuplicates: true,
@@ -146,65 +97,32 @@ const seedSites = async () => {
 
   await prisma.site.createMany({
     data: SITES.map((site, index) => ({
-      authorBio: index === 0 ? TOPIC_HINTS : null,
-      authorName: index === 0 ? "Christopher Alexander Montgomery III" : null,
       autoPublishEnabled: index % 2 === 0,
-      bucketRefillAt: index === 0 ? 999 : null,
-      bucketTarget: index === 0 ? 1000 : null,
-      cadenceDays: rowValue<number | null>(index, 365, null, index % 2 === 0 ? 1 : null),
-      defaultCategory: index === 0 ? "fotografia-de-casamentos-e-eventos-corporativos" : "journal",
+      cadenceDays: index % 2 === 0 ? 1 : null,
+      defaultCategory: "journal",
       domain: site.domain,
       id: `worst-site-${index}`,
       isEnabled: index % 7 !== 3,
       language: (["PT", "EN", "ES"] as const)[index % 3],
-      lastAutoPublishedAt: index === 0 ? ago(1284) : null,
-      moneySiteId: rowValue<string | null>(index, "worst-money-long", null, "worst-money-short"),
+      moneySiteId: "worst-money-short",
       niches: site.niches,
-      topicHints: index === 0 ? TOPIC_HINTS : null,
-      vercelProjectName:
-        index === 0 ? "fotografia-de-casamentos-e-eventos-corporativos-em-lisboa-astro" : null,
+      ...site.row,
     })),
     skipDuplicates: true,
   });
 
   await prisma.siteSnapshot.createMany({
     data: SITES.flatMap((_, index) =>
-      index === 2
-        ? []
-        : Array.from({ length: index === 1 ? 1 : 14 }, (__, day) => {
-            const date = ago(day);
-            date.setUTCHours(0, 0, 0, 0);
+      Array.from({ length: SNAPSHOT_DAYS[index] ?? 14 }, (__, day) => {
+        const date = ago(day);
+        date.setUTCHours(0, 0, 0, 0);
 
-            return {
-              backlinksTotal: rowValue<number | null>(
-                index,
-                12_345_678,
-                1,
-                index % 4 === 0 ? null : index,
-              ),
-              date,
-              daysSinceLastPublish: rowValue<number | null>(index, 1284, 1, null),
-              domainRank: rowValue<number | null>(index, 1000, 0, index % 4 === 0 ? null : 0),
-              errors:
-                index % 5 === 0
-                  ? { dataforseo: LONG_ERROR, gsc: LONG_ERROR, reachability: LONG_ERROR }
-                  : {},
-              gscAvgPosition: rowValue<number | null>(index, 0.1 + 0.2, 100, null),
-              gscClicks: rowValue(index, 1_000_000, 1, 0),
-              gscImpressions: rowValue(index, 123_456_789, 1, 0),
-              healthScore: rowValue<number | null>(
-                index,
-                100,
-                0,
-                index % 6 === 0 ? null : (index * 7 + day) % 101,
-              ),
-              postsLast30d: rowValue(index, 1284, 1, 0),
-              postsLast7d: rowValue(index, 1284, 1, 0),
-              reachable: index % 6 !== 0 || index === 0,
-              referringDomains: rowValue(index, 1_000_000, 1, 0),
-              siteId: `worst-site-${index}`,
-            };
-          }),
+        return {
+          ...(SPECIAL_SNAPSHOTS[index] ?? bulkSnapshot(index, day)),
+          date,
+          siteId: `worst-site-${index}`,
+        };
+      }),
     ),
     skipDuplicates: true,
   });
@@ -220,51 +138,46 @@ const seedSites = async () => {
   });
 };
 
+const SPECIAL_POSTS: Array<Partial<Parameters<typeof recordSeedPost>[1]>> = [
+  {
+    categories: Array.from({ length: 12 }, (_, n) => `categoria-${n}`),
+    createdAt: new Date(),
+    excerpt: TOPIC_HINTS.slice(0, 300),
+    focusKeyword:
+      "fotografia de casamentos e eventos corporativos em lisboa e arredores 2026".slice(0, 80),
+    niches: ALL_NICHES,
+    slug: "donaudampfschifffahrtsgesellschaftskapitaenswitwe-hochzeitsfotografie-und-veranstaltungsdokumentation-fuer-anspruchsvolle-paare-an-der-donau-im-spaetsommer-2026",
+    tags: [
+      "customer-feedback-from-enterprise-onboarding",
+      "design",
+      "frontend",
+      "q3",
+      "urgent",
+      "needs-review",
+      "film",
+      "35mm",
+      "medium-format",
+      "lisboa",
+      "porto",
+      "douro",
+    ],
+  },
+  { body: "." },
+];
+
 const seedPosts = async () => {
   for (const [index, title] of TITLES.entries()) {
     await recordSeedPost(prisma, {
-      body:
-        index === 1
-          ? "."
-          : `## ${title}\n\n${TOPIC_HINTS}\n\n[${"related editorial guide ".repeat(5).trim()}](${LONG_URL})\n\n| a | b |\n| - | - |\n| ${LONG_URL} | 12345678.9 |\n\n\`\`\`\n${LONG_ERROR}\n\`\`\``,
-      categories: index === 0 ? Array.from({ length: 12 }, (_, n) => `categoria-${n}`) : [],
-      createdAt: index === 0 ? new Date() : ago([0, 12, 330, 1095][index % 4] ?? 0),
-      excerpt: index === 0 ? TOPIC_HINTS.slice(0, 300) : null,
-      focusKeyword:
-        index === 0
-          ? "fotografia de casamentos e eventos corporativos em lisboa e arredores 2026".slice(
-              0,
-              80,
-            )
-          : null,
+      body: `## ${title}\n\n${TOPIC_HINTS}\n\n[${"related editorial guide ".repeat(5).trim()}](${LONG_URL})\n\n| a | b |\n| - | - |\n| ${LONG_URL} | 12345678.9 |\n\n\`\`\`\n${LONG_ERROR}\n\`\`\``,
+      createdAt: ago(cycle([0, 12, 330, 1095], index, 0)),
       id: `worst-post-${index}`,
-      niches: index === 0 ? ALL_NICHES : [],
       publishedAt: index % 5 === 2 ? ago(12) : null,
       scheduledAt: index % 5 === 1 ? new Date(Date.now() + 3 * 86_400_000) : null,
       siteId: "worst-site-0",
-      slug:
-        index === 0
-          ? "donaudampfschifffahrtsgesellschaftskapitaenswitwe-hochzeitsfotografie-und-veranstaltungsdokumentation-fuer-anspruchsvolle-paare-an-der-donau-im-spaetsommer-2026"
-          : `p-${index}`,
-      status: STATUSES[index % 5] ?? "DRAFT",
-      tags:
-        index === 0
-          ? [
-              "customer-feedback-from-enterprise-onboarding",
-              "design",
-              "frontend",
-              "q3",
-              "urgent",
-              "needs-review",
-              "film",
-              "35mm",
-              "medium-format",
-              "lisboa",
-              "porto",
-              "douro",
-            ]
-          : [],
+      slug: `p-${index}`,
+      status: cycle(STATUSES, index, "DRAFT"),
       title,
+      ...SPECIAL_POSTS[index],
     });
   }
 
@@ -276,8 +189,8 @@ const seedPosts = async () => {
       publishedAt: index % 5 === 2 ? ago(index % 1100) : null,
       siteId: "worst-site-0",
       slug: `bulk-${index}`,
-      status: STATUSES[index % 5] ?? "DRAFT",
-      title: index % 2 === 0 ? "Identical title" : (TITLES[index % TITLES.length] ?? "Untitled"),
+      status: cycle(STATUSES, index, "DRAFT"),
+      title: index % 2 === 0 ? "Identical title" : cycle(TITLES, index, "Untitled"),
     })),
     skipDuplicates: true,
   });
@@ -292,28 +205,55 @@ const seedPosts = async () => {
   });
 
   await prisma.link.createMany({
-    data: Array.from({ length: 240 }, (_, index) => ({
-      anchorText: rowValue(
-        index % 3,
-        "fotografia de casamentos e eventos corporativos em lisboa, porto e no vale do douro para casais internacionais exigentes".slice(
-          0,
-          120,
+    data: Array.from({ length: 240 }, (_, index) => {
+      const [fromPostId, otherPostId] =
+        index % 2 === 0
+          ? ["worst-post-0", `worst-bulk-${index}`]
+          : [`worst-bulk-${index}`, "worst-post-0"];
+
+      return {
+        anchorText: rowValue(
+          index % 3,
+          "fotografia de casamentos e eventos corporativos em lisboa, porto e no vale do douro para casais internacionais exigentes".slice(
+            0,
+            120,
+          ),
+          "ok",
+          "Benachrichtigungseinstellungen",
         ),
-        "ok",
-        "Benachrichtigungseinstellungen",
-      ),
-      approved: index % 4 === 0 ? null : index % 4 === 1,
-      fromPostId: index % 2 === 0 ? "worst-post-0" : `worst-bulk-${index}`,
-      id: `worst-link-${index}`,
-      source: index % 4 === 3 ? ("IMPORTED" as const) : ("SUGGESTED" as const),
-      suggestedAt: ago(index % 400),
-      toPostId: index % 3 === 0 ? null : ["worst-post-0", `worst-bulk-${index}`][(index + 1) % 2],
-      toUrl: index % 3 === 0 ? `${LONG_URL}&n=${index}` : `https://${LONG_DOMAIN}/p/${index}`,
-      type: (["EXTERNAL", "PBN", "INTERNAL"] as const)[index % 3] ?? "PBN",
-    })),
+        approved: cycle([null, true, false, false], index, null),
+        fromPostId,
+        id: `worst-link-${index}`,
+        source: cycle(
+          ["SUGGESTED", "SUGGESTED", "SUGGESTED", "IMPORTED"] as const,
+          index,
+          "SUGGESTED",
+        ),
+        suggestedAt: ago(index % 400),
+        ...(index % 3 === 0
+          ? { toPostId: null, toUrl: `${LONG_URL}&n=${index}` }
+          : { toPostId: otherPostId, toUrl: `https://${LONG_DOMAIN}/p/${index}` }),
+        type: cycle(["EXTERNAL", "PBN", "INTERNAL"] as const, index, "PBN"),
+      };
+    }),
     skipDuplicates: true,
   });
 };
+
+const JOB_TARGETS = [
+  { phase: "SUGGEST_LINKS" as const, runId: "worst-run-network", siteId: null },
+  { phase: null, runId: null, siteId: "worst-site-0" },
+  { phase: null, runId: null, siteId: "worst-site-1" },
+];
+
+const FINISHED = new Set<JobStatus>([JobStatus.DONE, JobStatus.FAILED]);
+const ERRORED = new Set<JobStatus>([JobStatus.FAILED, JobStatus.SKIPPED]);
+
+const jobOutcome = (status: JobStatus, at: Date) => ({
+  finishedAt: FINISHED.has(status) ? at : null,
+  lastError: ERRORED.has(status) ? LONG_ERROR : null,
+  startedAt: status === JobStatus.QUEUED ? null : at,
+});
 
 const seedJobs = async () => {
   const kinds = Object.values(JobKind);
@@ -342,23 +282,21 @@ const seedJobs = async () => {
 
   await prisma.job.createMany({
     data: Array.from({ length: 1500 }, (_, index) => {
-      const status = statuses[index % statuses.length] ?? JobStatus.QUEUED;
+      const status = cycle(statuses, index, JobStatus.QUEUED);
 
       return {
         attempts: index === 0 ? 1284 : index % 4,
         createdAt: index < 5 ? new Date() : ago(index % 1100),
-        finishedAt:
-          status === JobStatus.DONE || status === JobStatus.FAILED ? ago(index % 1100) : null,
         id: `worst-job-${index}`,
-        kind: kinds[index % kinds.length] ?? JobKind.PUBLISH,
-        lastError: status === JobStatus.FAILED || status === JobStatus.SKIPPED ? LONG_ERROR : null,
-        payload:
-          index % 2 === 0 ? { postId: "worst-post-0", trace: LONG_ERROR, url: LONG_URL } : {},
-        phase: index % 3 === 0 ? ("SUGGEST_LINKS" as const) : null,
-        postId: index % 2 === 0 ? "worst-post-0" : null,
-        runId: index % 3 === 0 ? "worst-run-network" : null,
-        siteId: index % 3 === 0 ? null : `worst-site-${index % 3 === 1 ? 0 : 1}`,
-        startedAt: status === JobStatus.QUEUED ? null : ago(index % 1100),
+        kind: cycle(kinds, index, JobKind.PUBLISH),
+        ...(index % 2 === 0
+          ? {
+              payload: { postId: "worst-post-0", trace: LONG_ERROR, url: LONG_URL },
+              postId: "worst-post-0",
+            }
+          : { payload: {}, postId: null }),
+        ...JOB_TARGETS[index % 3],
+        ...jobOutcome(status, ago(index % 1100)),
         status,
       };
     }),
@@ -412,6 +350,7 @@ const seedJobs = async () => {
 
 try {
   requireWorstDatabase();
+  setWorstAdmin();
   await seedAdmin(prisma);
   await seedSites();
   await seedPosts();
