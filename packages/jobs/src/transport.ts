@@ -59,7 +59,12 @@ export const closeJobs = async (): Promise<void> => {
   queues.clear();
 
   if (connection) {
-    await connection.quit().catch(() => undefined);
+    try {
+      await connection.quit();
+    } catch {
+      // The connection is already closed: nothing is left to release.
+    }
+
     connection = null;
   }
 };

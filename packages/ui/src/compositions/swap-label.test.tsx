@@ -13,8 +13,8 @@ describe("SwapLabel", () => {
       </SwapLabel>,
     );
 
-    expect(screen.getByText("Save").className).not.toContain("invisible");
-    expect(screen.getByText("Saving…").className).toContain("invisible");
+    expect(screen.getByText("Save").getAttribute("aria-hidden")).toBe("false");
+    expect(screen.getByText("Saving…").getAttribute("aria-hidden")).toBe("true");
 
     rerender(
       <SwapLabel alternate="Saving…" swapped>
@@ -22,7 +22,7 @@ describe("SwapLabel", () => {
       </SwapLabel>,
     );
 
-    expect(screen.getByText("Save").className).toContain("invisible");
-    expect(screen.getByText("Saving…").className).not.toContain("invisible");
+    expect(screen.getByText("Save").getAttribute("aria-hidden")).toBe("true");
+    expect(screen.getByText("Saving…").getAttribute("aria-hidden")).toBe("false");
   });
 });

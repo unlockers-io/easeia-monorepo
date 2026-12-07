@@ -9,6 +9,7 @@
   },
   "dependencies": {
     "@repo/ai": "workspace:*",
+    "@repo/db": "workspace:*",
     "@repo/rewrite": "workspace:*",
     "dotenv": "^18.0.10",
     "tsx": "^4.23.15",

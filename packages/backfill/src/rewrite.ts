@@ -23,11 +23,11 @@ export const rewriteBackfill = createBackfill({
       prisma.post.findMany({
         select: { id: true },
         where: {
+          rewrittenAt: force ? undefined : null,
           siteId: {
-            in: sites.filter(Sites.isDeployable).map((site) => site.id),
+            in: sites.flatMap((site) => (Sites.isDeployable(site) ? [site.id] : [])),
           },
           status: PostStatus.PUBLISHED,
-          ...(force ? {} : { rewrittenAt: null }),
         },
       }),
       prisma.moneySite.findMany({ select: { id: true }, where: { isEnabled: true } }),

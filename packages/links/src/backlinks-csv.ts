@@ -1,4 +1,4 @@
-const BOM = "﻿";
+const BOM = "\uFEFF";
 
 const SITE_HEADER_PATTERNS = ["site", "linking site", "domain"];
 const LINKING_PAGES_HEADER_PATTERNS = ["pages linking to your site", "linking pages", "pages"];

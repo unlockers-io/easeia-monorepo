@@ -21,7 +21,7 @@ describe("parseExternalBacklinksCsv", () => {
   });
 
   it("strips a UTF-8 BOM and normalizes scheme/www prefixes", () => {
-    const bom = "﻿";
+    const bom = "\uFEFF";
 
     const csv = [
       `${bom}Site,Pages linking to your site`,
