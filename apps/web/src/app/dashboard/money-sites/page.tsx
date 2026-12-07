@@ -41,8 +41,8 @@ const MoneySitesListView = ({ items }: { items: ReadonlyArray<MoneySiteRow> }) =
   return (
     <ul className="mt-6 space-y-2">
       {items.map(({ _count, contentPathPrefix, domain, id, name }) => (
-        <li className="flex items-center justify-between rounded border p-3" key={id}>
-          <div>
+        <li className="flex items-center justify-between gap-3 rounded border p-3" key={id}>
+          <div className="min-w-0 wrap-anywhere">
             <Link
               className="font-medium hover:underline"
               href={`/dashboard/money-sites/${id}`}
@@ -51,7 +51,7 @@ const MoneySitesListView = ({ items }: { items: ReadonlyArray<MoneySiteRow> }) =
               {name}
             </Link>
             <div className="text-xs text-muted-foreground">
-              {domain} · {_count.pages} pages
+              {domain} · {_count.pages.toLocaleString()} {_count.pages === 1 ? "page" : "pages"}
               {contentPathPrefix !== null && contentPathPrefix !== ""
                 ? ` · prefix ${contentPathPrefix}`
                 : ""}

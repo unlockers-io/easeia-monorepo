@@ -54,14 +54,18 @@ const Header = () => {
             className="absolute top-13 right-0 grid min-w-52 border border-foreground bg-background p-2 font-semibold"
           >
             {NAV.map((item) => (
-              <Link className="px-3 py-2 hover:bg-muted" href={item.href} key={item.href}>
+              <Link
+                className="px-3 py-2 hover:bg-muted active:bg-muted"
+                href={item.href}
+                key={item.href}
+              >
                 {item.label}
               </Link>
             ))}
-            <a className="px-3 py-2 hover:bg-muted" href={webAppUrl("/login")}>
+            <a className="px-3 py-2 hover:bg-muted active:bg-muted" href={webAppUrl("/login")}>
               Sign in
             </a>
-            <Link className="px-3 py-2 hover:bg-muted" href="/#waitlist">
+            <Link className="px-3 py-2 hover:bg-muted active:bg-muted" href="/#waitlist">
               Waitlist
             </Link>
           </nav>

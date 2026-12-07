@@ -7,6 +7,7 @@ import { Input } from "@repo/ui/components/input";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
 import { FormFieldError } from "@repo/ui/compositions/form-field-error";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm, useSelector } from "@tanstack/react-form";
 import { Loader2 } from "lucide-react";
@@ -150,7 +151,9 @@ const RegisterForm = ({ searchParams }: Props) => {
         <Field>
           <Button aria-busy={isLoading} disabled={isLoading} type="submit">
             {isLoading && <Loader2 className="size-4 motion-safe:animate-spin" />}
-            {isLoading ? "Creating account…" : "Create account"}
+            <SwapLabel alternate="Creating account…" swapped={isLoading}>
+              Create account
+            </SwapLabel>
           </Button>
           <FieldDescription className="text-center">
             Already have an account?{" "}

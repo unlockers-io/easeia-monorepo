@@ -51,9 +51,7 @@ const PbnSiteNodeComponent = ({ data, selected }: NodeProps<PbnSiteNode>) => {
         <Globe2 aria-hidden="true" className="size-3.5 shrink-0 text-muted-foreground" />
       </div>
       <div className="mt-2 flex items-baseline gap-1">
-        <span className="text-lg font-semibold tabular-nums">
-          {data.postCount.toLocaleString()}
-        </span>
+        <span className="text-lg font-semibold">{data.postCount.toLocaleString()}</span>
         <span className="text-xs font-medium text-muted-foreground">posts</span>
       </div>
       {visibleNiches.length > 0 && (
@@ -86,7 +84,7 @@ const MoneySiteNodeComponent = ({ data, selected }: NodeProps<MoneySiteNode>) =>
       <Target aria-hidden="true" className="size-4 shrink-0 text-primary" />
     </div>
     <div className="mt-2 flex items-baseline gap-1">
-      <span className="text-lg font-semibold tabular-nums">{data.pageCount.toLocaleString()}</span>
+      <span className="text-lg font-semibold">{data.pageCount.toLocaleString()}</span>
       <span className="text-xs font-medium text-muted-foreground">indexable pages</span>
     </div>
   </div>

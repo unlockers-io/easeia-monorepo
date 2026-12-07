@@ -12,6 +12,7 @@ import {
 import { FieldGroup } from "@repo/ui/components/field";
 import { ClientReadyForm } from "@repo/ui/compositions/client-ready-form";
 import { FormAlert } from "@repo/ui/compositions/form-alert";
+import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { focusFirstInvalidField } from "@repo/ui/lib/focus-first-invalid-field";
 import { revalidateLogic, useForm } from "@tanstack/react-form";
 import { useRouter } from "next/navigation";
@@ -119,7 +120,9 @@ export const PasswordForm = () => {
             <form.Subscribe selector={(state) => state.isSubmitting}>
               {(pending) => (
                 <Button disabled={pending} type="submit">
-                  {pending ? "Saving…" : "Change password"}
+                  <SwapLabel alternate="Saving…" swapped={pending}>
+                    Change password
+                  </SwapLabel>
                 </Button>
               )}
             </form.Subscribe>

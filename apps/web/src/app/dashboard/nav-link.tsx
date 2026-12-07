@@ -15,7 +15,10 @@ type Props = {
 const BASE_CLASS =
   "flex min-h-11 shrink-0 items-center gap-3 text-sm whitespace-nowrap transition-colors max-md:px-2 md:min-h-0 md:border-b md:border-border md:py-2.5";
 
-const INACTIVE_CLASS = cn(BASE_CLASS, "font-medium text-muted-foreground hover:text-foreground");
+const INACTIVE_CLASS = cn(
+  BASE_CLASS,
+  "font-medium text-muted-foreground hover:text-foreground active:text-foreground",
+);
 
 const ACTIVE_CLASS = cn(
   BASE_CLASS,
@@ -34,6 +37,15 @@ const Index = ({ active, value }: { active: boolean; value: string }) => (
   </span>
 );
 
+const Label = ({ children }: { children: ReactNode }) => (
+  <span className="inline-grid">
+    <span aria-hidden="true" className="invisible col-start-1 row-start-1 font-bold">
+      {children}
+    </span>
+    <span className="col-start-1 row-start-1">{children}</span>
+  </span>
+);
+
 const ActiveAwareLink = ({ children, href, index }: Props) => {
   const pathname = usePathname();
   const isActive = pathname === href || (href !== "/dashboard" && pathname.startsWith(href));
@@ -45,7 +57,7 @@ const ActiveAwareLink = ({ children, href, index }: Props) => {
       href={href}
     >
       <Index active={isActive} value={index} />
-      {children}
+      <Label>{children}</Label>
     </Link>
   );
 };
@@ -55,7 +67,7 @@ const NavLink = ({ children, href, index }: Props) => (
     fallback={
       <Link className={INACTIVE_CLASS} href={href}>
         <Index active={false} value={index} />
-        {children}
+        <Label>{children}</Label>
       </Link>
     }
   >

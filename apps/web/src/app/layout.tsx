@@ -4,7 +4,7 @@ import { displayName } from "@repo/identity";
 import { canonicalUrl } from "@repo/portless-env/apps";
 import { Toaster } from "@repo/ui/components/sonner";
 import { ThemeProvider } from "@repo/ui/compositions/theme-provider";
-import { BRAND_INK } from "@repo/ui/lib/brand";
+import { BRAND_INK, BRAND_PAPER } from "@repo/ui/lib/brand";
 import type { Metadata, Viewport } from "next";
 import { Schibsted_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
@@ -54,7 +54,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   initialScale: 1,
   maximumScale: 5,
-  themeColor: BRAND_INK,
+  themeColor: BRAND_PAPER,
   userScalable: true,
   width: "device-width",
 };
