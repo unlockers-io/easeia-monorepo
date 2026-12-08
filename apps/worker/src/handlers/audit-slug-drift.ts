@@ -148,19 +148,13 @@ export const makeAuditSlugDrift =
         }
 
         return (async () => {
-          let liveBySlug: Map<string, string> | null = null;
-
           try {
-            liveBySlug = await fetchLivePaths(site.domain, fetchText);
-          } catch (error) {
-            logger.warn({
-              domain: site.domain,
-              err: error,
-              message: "slug-drift: sitemap fetch failed",
-            });
-          }
+            const liveBySlug = await fetchLivePaths(site.domain, fetchText);
 
-          return liveBySlug === null ? null : auditSite(site, sitePosts, liveBySlug);
+            return liveBySlug === null ? null : auditSite(site, sitePosts, liveBySlug);
+          } catch (error) {
+            throw new Error(`slug-drift: audit failed for ${site.domain}`, { cause: error });
+          }
         })();
       }),
     );
@@ -168,7 +162,13 @@ export const makeAuditSlugDrift =
     const result: AuditResult = { mismatched: 0, missing: 0, sitesChecked: 0, sitesSkipped: 0 };
 
     for (const settled of findings) {
-      const finding = settled.status === "fulfilled" ? settled.value : null;
+      if (settled.status === "rejected") {
+        logger.warn({ err: settled.reason, message: "slug-drift: site skipped" });
+        result.sitesSkipped += 1;
+        continue;
+      }
+
+      const finding = settled.value;
 
       if (finding === null) {
         result.sitesSkipped += 1;

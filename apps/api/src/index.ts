@@ -187,10 +187,10 @@ const shutdown = async (signal: string): Promise<void> => {
 
   try {
     await prisma.$disconnect();
+    process.exit(0);
   } catch (error) {
     log.error({ err: error, message: "prisma disconnect failed during shutdown" });
-  } finally {
-    process.exit(0);
+    process.exit(1);
   }
 };
 

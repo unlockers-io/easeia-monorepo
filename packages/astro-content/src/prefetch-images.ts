@@ -17,13 +17,17 @@ export type PrefetchResult =
 const CACHE_FILE = ".content-hash";
 
 const readCachedHash = async (outDir: string): Promise<string | null> => {
+  let cached: string | null = null;
+
   try {
     const content = await readFile(join(outDir, CACHE_FILE), "utf8");
 
-    return content.trim();
+    cached = content.trim();
   } catch {
-    return null;
+    // No readable cache: every image downloads again.
   }
+
+  return cached;
 };
 
 const fetchJson = async <Output>(

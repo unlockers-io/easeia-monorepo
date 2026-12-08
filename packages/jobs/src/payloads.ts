@@ -37,7 +37,9 @@ const jobPayloadSchemas = {
 
 export type JobPayloads = { [K in JobKind]: z.infer<(typeof jobPayloadSchemas)[K]> };
 
-const payloadSchemas: { [K in JobKind]: z.ZodType<JobPayloads[K]> } = jobPayloadSchemas;
+type PayloadSchemas = { [K in JobKind]: z.ZodType<JobPayloads[K]> };
+
+const payloadSchemas: PayloadSchemas = jobPayloadSchemas;
 
 export const parsePayload = <K extends JobKind>(
   kind: K,

@@ -68,35 +68,36 @@ const fetchPublishingStats = async (siteId: string) => {
 };
 
 const checkReachability = async (siteId: string): Promise<boolean> => {
-  try {
-    // oxlint-disable-next-line unicorn/no-array-method-this-argument -- Sites.find looks a Site up; it is not Array#find
-    const site = await Sites.find(prisma, siteId);
+  // oxlint-disable-next-line unicorn/no-array-method-this-argument -- Sites.find looks a Site up; it is not Array#find
+  const site = await Sites.find(prisma, siteId);
 
-    if (!site) {
-      return false;
-    }
-
-    const url = `https://${site.domain}`;
-    const controller = new AbortController();
-
-    const timer = setTimeout(() => {
-      controller.abort();
-    }, 10_000);
-
-    try {
-      const res = await fetch(url, {
-        method: "HEAD",
-        redirect: "follow",
-        signal: controller.signal,
-      });
-
-      return res.ok;
-    } finally {
-      clearTimeout(timer);
-    }
-  } catch {
+  if (!site) {
     return false;
   }
+
+  const controller = new AbortController();
+
+  const timer = setTimeout(() => {
+    controller.abort();
+  }, 10_000);
+
+  let reachable = false;
+
+  try {
+    const res = await fetch(`https://${site.domain}`, {
+      method: "HEAD",
+      redirect: "follow",
+      signal: controller.signal,
+    });
+
+    reachable = res.ok;
+  } catch {
+    // DNS, TLS, refused connection or timeout: the site is unreachable.
+  } finally {
+    clearTimeout(timer);
+  }
+
+  return reachable;
 };
 
 const fetchGsc = async (

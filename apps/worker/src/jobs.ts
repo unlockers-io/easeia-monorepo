@@ -51,7 +51,9 @@ const loggingFailures =
     }
   };
 
-const FAILURES: { [K in JobKind]?: FailureHandler<K> } = { PUBLISH: failPublish };
+type FailureHandlers = { [K in JobKind]?: FailureHandler<K> };
+
+const FAILURES: FailureHandlers = { PUBLISH: failPublish };
 
 const failureOf = <K extends JobKind>(kind: K): FailureHandler<K> | undefined => {
   const onFailure = FAILURES[kind];
@@ -63,7 +65,9 @@ const failReaped = async (job: Job): Promise<void> => {
   await failureOf(job.kind)?.({ jobId: job.id, payload: parsePayload(job.kind, job.payload) });
 };
 
-const JOBS: { [K in JobKind]: JobDefinition<K> } = {
+type JobRegistry = { [K in JobKind]: JobDefinition<K> };
+
+const JOBS: JobRegistry = {
   AUDIT_SLUG_DRIFT: { handle: handleAuditSlugDrift, serial: true, tick: { everyMs: 24 * HOUR_MS } },
   AUTO_PUBLISH: {
     handle: handleAutoPublish,

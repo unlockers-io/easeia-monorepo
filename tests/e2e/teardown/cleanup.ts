@@ -14,7 +14,13 @@ const syntheticEmail =
 
 const cleanup = async () => {
   const directory = cleanupDirectory();
-  const files = await readdir(directory).catch(() => []);
+  let files: Array<string> = [];
+
+  try {
+    files = await readdir(directory);
+  } catch {
+    // No record directory: this run created nothing to clean up.
+  }
 
   try {
     for (const file of files) {

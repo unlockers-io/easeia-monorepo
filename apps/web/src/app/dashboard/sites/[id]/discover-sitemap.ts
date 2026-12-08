@@ -125,9 +125,13 @@ export const discoverSitemap = async (siteUrl: string): Promise<string | null> =
     candidates.add(`${base}${path}`);
   }
 
+  let sitemap: string | null = null;
+
   try {
-    return await Promise.any([...candidates].map((url) => probeOne(url, origin)));
+    sitemap = await Promise.any([...candidates].map((url) => probeOne(url, origin)));
   } catch {
-    return null;
+    // Every candidate was rejected: the site publishes no sitemap.
   }
+
+  return sitemap;
 };
