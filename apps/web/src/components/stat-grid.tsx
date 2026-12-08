@@ -45,8 +45,8 @@ const LG_GRID: ReadonlyArray<string> = [
 
 const VALUE_CLASS = {
   default: "text-3xl font-extrabold tracking-[-0.04em] leading-none",
-  lead: "text-5xl font-extrabold tracking-[-0.045em] leading-[0.9] lg:text-[3.5rem]",
-  minor: "text-[1.75rem] font-extrabold tracking-[-0.035em] leading-none",
+  lead: "text-5xl font-extrabold tracking-[-0.045em] leading-[0.9] lg:text-stat-lead",
+  minor: "text-stat-minor font-extrabold tracking-[-0.035em] leading-none",
 } satisfies Record<Emphasis | "default", string>;
 
 const lgGridClass = (tracks: number): string =>

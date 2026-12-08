@@ -50,12 +50,13 @@ type Props = {
 
 const FailingChecksList = ({ failing, siteId }: Props) => {
   const [active, setActive] = useState<string | null>(null);
+  const [adviceOpen, setAdviceOpen] = useState(false);
   const [bulk, setBulk] = useState<BulkState>({ kind: "idle" });
   const [bulkPending, startBulkTransition] = useTransition();
   const clientReady = useClientReady();
 
   const handleClose = () => {
-    setActive(null);
+    setAdviceOpen(false);
   };
 
   const expanded = bulk.kind === "done";
@@ -123,6 +124,7 @@ const FailingChecksList = ({ failing, siteId }: Props) => {
                 disabled={!clientReady}
                 onClick={() => {
                   setActive(name);
+                  setAdviceOpen(true);
                 }}
                 type="button"
               >
@@ -143,7 +145,7 @@ const FailingChecksList = ({ failing, siteId }: Props) => {
         ) : null}
       </ul>
 
-      <FixAdviceDialog checkName={active} onClose={handleClose} siteId={siteId} />
+      <FixAdviceDialog checkName={active} onClose={handleClose} open={adviceOpen} siteId={siteId} />
     </>
   );
 };
@@ -151,6 +153,7 @@ const FailingChecksList = ({ failing, siteId }: Props) => {
 type DialogProps = {
   checkName: string | null;
   onClose: () => void;
+  open: boolean;
   siteId: string;
 };
 
@@ -160,19 +163,24 @@ type Phase =
   | { advice: FixAdvice; checkName: string; kind: "ready" }
   | { checkName: string; kind: "error"; message: string };
 
-const FixAdviceDialog = ({ checkName, onClose, siteId }: DialogProps) => {
+const FixAdviceDialog = ({ checkName, onClose, open, siteId }: DialogProps) => {
   const [phase, setPhase] = useState<Phase>({ kind: "idle" });
   const [, startTransition] = useTransition();
 
   const handleOpenChange = (next: boolean) => {
     if (!next) {
       onClose();
+    }
+  };
+
+  const handleOpenChangeComplete = (next: boolean) => {
+    if (!next) {
       setPhase({ kind: "idle" });
     }
   };
 
   useEffect(() => {
-    if (checkName === null || checkName === "") {
+    if (!open || checkName === null || checkName === "") {
       return undefined;
     }
 
@@ -196,9 +204,7 @@ const FixAdviceDialog = ({ checkName, onClose, siteId }: DialogProps) => {
     return () => {
       cancelled = true;
     };
-  }, [checkName, siteId, startTransition]);
-
-  const open = checkName !== null;
+  }, [checkName, open, siteId, startTransition]);
 
   const visiblePhase: Phase =
     checkName !== null &&
@@ -208,7 +214,11 @@ const FixAdviceDialog = ({ checkName, onClose, siteId }: DialogProps) => {
       : phase;
 
   return (
-    <Dialog onOpenChange={handleOpenChange} open={open}>
+    <Dialog
+      onOpenChange={handleOpenChange}
+      onOpenChangeComplete={handleOpenChangeComplete}
+      open={open}
+    >
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">

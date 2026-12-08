@@ -333,6 +333,11 @@
 }
 
 @theme {
+  --text-stat-lead: 3.5rem;
+  --text-stat-minor: 1.75rem;
+}
+
+@theme {
   --container-measure-46: 46ch;
 }
 

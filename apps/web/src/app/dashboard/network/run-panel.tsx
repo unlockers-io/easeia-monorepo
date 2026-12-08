@@ -5,6 +5,7 @@ import { SwapLabel } from "@repo/ui/compositions/swap-label";
 import { useClientReady } from "@repo/ui/hooks/use-client-ready";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { SkeletonBox } from "skullet/react";
 import { toast } from "sonner";
 
 import { type ActionResult, unwrapAction } from "@/lib/action-result";
@@ -85,40 +86,50 @@ export const RunPanel = <C extends Counts>({
         <p className="mt-4 text-sm text-destructive">{error.message} Retrying automatically…</p>
       )}
 
-      {status?.counts ? (
-        <RunProgress counts={status.counts} ended={status.ended} phase={status.phase} rows={rows} />
-      ) : null}
+      {status === undefined ? (
+        <div className="mt-6">
+          <SkeletonBox height={96} width="100%" />
+        </div>
+      ) : (
+        <RunProgress rows={rows} status={status} />
+      )}
     </section>
   );
 };
 
 type RunProgressProps<C extends Counts> = {
-  counts: C;
-  ended: RunStatus<C>["ended"];
-  phase: RunStatus<C>["phase"];
   rows: Props<C>["rows"];
+  status: RunStatus<C>;
 };
 
-const RunProgress = <C extends Counts>({ counts, ended, phase, rows }: RunProgressProps<C>) => (
-  <div className="mt-6 rounded border p-4">
-    <div className="mb-2 text-sm font-medium">
-      Phase: {phase}
-      {ended ? ` (${ended})` : ""}
-    </div>
-    {rows(counts).map(({ done, label, total }) => (
-      <div className="flex items-baseline justify-between gap-4 py-1" key={label}>
-        <span className="text-sm">{label}</span>
-        <span className="font-mono text-sm tabular-nums">
-          {done.toLocaleString()} / {total.toLocaleString()} (
-          {total === 0 ? 0 : Math.round((done / total) * 100)}%)
-        </span>
+const RunProgress = <C extends Counts>({ rows, status }: RunProgressProps<C>) => {
+  const { counts, ended, phase } = status;
+
+  if (!counts) {
+    return null;
+  }
+
+  return (
+    <div className="mt-6 rounded border p-4">
+      <div className="mb-2 text-sm font-medium">
+        Phase: {phase}
+        {ended ? ` (${ended})` : ""}
       </div>
-    ))}
-    {counts.skipped > 0 ? (
-      <p className="mt-2 text-sm text-muted-foreground">Skipped jobs: {counts.skipped}</p>
-    ) : null}
-    {counts.failed > 0 ? (
-      <div className="mt-2 text-sm text-destructive">Failed jobs: {counts.failed}</div>
-    ) : null}
-  </div>
-);
+      {rows(counts).map(({ done, label, total }) => (
+        <div className="flex items-baseline justify-between gap-4 py-1" key={label}>
+          <span className="text-sm">{label}</span>
+          <span className="font-mono text-sm tabular-nums">
+            {done.toLocaleString()} / {total.toLocaleString()} (
+            {total === 0 ? 0 : Math.round((done / total) * 100)}%)
+          </span>
+        </div>
+      ))}
+      {counts.skipped > 0 ? (
+        <p className="mt-2 text-sm text-muted-foreground">Skipped jobs: {counts.skipped}</p>
+      ) : null}
+      {counts.failed > 0 ? (
+        <div className="mt-2 text-sm text-destructive">Failed jobs: {counts.failed}</div>
+      ) : null}
+    </div>
+  );
+};

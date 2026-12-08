@@ -170,18 +170,16 @@ const CreateKeyDialog = ({ sites }: { sites: ReadonlyArray<SiteOption> }) => {
 
   const needsSite = useSelector(form.store, (state) => state.values.scopes.some(isSiteScopedScope));
 
-  const handleOpenChange = (next: boolean) => {
+  const handleOpenChangeComplete = (next: boolean) => {
     if (!next) {
       form.reset();
       setToken(null);
       setError(null);
     }
-
-    setOpen(next);
   };
 
   return (
-    <Dialog onOpenChange={handleOpenChange} open={open}>
+    <Dialog onOpenChange={setOpen} onOpenChangeComplete={handleOpenChangeComplete} open={open}>
       <DialogTrigger
         disabled={!ready}
         render={
