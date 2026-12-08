@@ -73,7 +73,7 @@ const SitesTable = ({ initialFilters, rows }: SitesTableProps) => {
           </Link>
           <a
             aria-label={`Visit ${row.original.domain}`}
-            className="ml-2 inline-flex size-4 align-middle text-muted-foreground hover:text-foreground"
+            className="relative ml-2 inline-flex size-4 align-middle text-muted-foreground after:absolute after:-inset-1 hover:text-foreground"
             href={`https://${row.original.domain}`}
             rel="noreferrer"
             target="_blank"
@@ -101,7 +101,9 @@ const SitesTable = ({ initialFilters, rows }: SitesTableProps) => {
                 {n}
               </Badge>
             ))}
-            {overflow > 0 && <span className="text-xs text-muted-foreground">+{overflow}</span>}
+            {overflow > 0 && (
+              <span className="text-xs text-muted-foreground tabular-nums">+{overflow}</span>
+            )}
           </div>
         );
       },

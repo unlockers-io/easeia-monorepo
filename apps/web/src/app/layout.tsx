@@ -69,7 +69,7 @@ const RootLayout = ({ children }: { children: ReactNode }) => {
       <body className="font-sans" suppressHydrationWarning>
         <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light">
           <a
-            className="sr-only px-4 py-2 text-sm font-medium focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-background focus:ring-2 focus:ring-ring"
+            className="sr-only px-4 py-2 text-sm font-medium focus-visible:not-sr-only focus-visible:fixed focus-visible:top-2 focus-visible:left-2 focus-visible:z-50 focus-visible:rounded-md focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-ring"
             href="#app-content"
           >
             Skip to content

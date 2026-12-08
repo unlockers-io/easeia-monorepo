@@ -13,6 +13,7 @@ import {
 import { Tabs, TabsList, TabsTrigger } from "@repo/ui/components/tabs";
 import Link from "next/link";
 import { Suspense } from "react";
+import { SkeletonBox } from "skullet/react";
 
 import { getPrisma } from "@/lib/db";
 import { parseNiches } from "@/lib/search-params";
@@ -123,7 +124,7 @@ const PostsPage = async ({ searchParams }: { searchParams: Promise<SearchParams>
         <CardContent>
           {/* Suspense boundary because PostsTable reads useSearchParams();
               without it, the entire page bails out to client-side rendering. */}
-          <Suspense fallback={null}>
+          <Suspense fallback={<SkeletonBox height={320} width="100%" />}>
             <PostsTable
               initialFilters={{ niches, q, siteId }}
               nowMs={nowMs}

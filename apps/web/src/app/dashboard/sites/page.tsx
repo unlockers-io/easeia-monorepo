@@ -100,7 +100,7 @@ const SitesContent = async ({ searchParams }: { searchParams: Promise<SearchPara
         <GscBackfillAllButton />
       </div>
 
-      <Suspense fallback={null}>
+      <Suspense fallback={<SkeletonBox height={320} width="100%" />}>
         <SitesTable initialFilters={{ enabled, niches, q }} rows={rows} />
       </Suspense>
     </div>
