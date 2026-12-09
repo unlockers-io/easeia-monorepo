@@ -57,7 +57,8 @@ yarn-error.log*
 *.swo
 
 # Claude Code agent state (per-machine worktree config, skills, etc.)
-.claude/
+.claude/settings.local.json
+.claude/worktrees/
 
 # logs
 logs/
