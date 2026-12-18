@@ -1,10 +1,4 @@
-import {
-  type BackfillPhase,
-  type JobKind,
-  JobStatus,
-  type PrismaClient,
-  type Prisma,
-} from "@repo/db";
+import { type BackfillPhase, type JobKind, JobStatus, type PrismaClient, Prisma } from "@repo/db";
 
 import type { JobPayloads } from "./payloads";
 import { inFlight } from "./reads";
@@ -54,18 +48,28 @@ export const lockJobs = async (
   await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`${kind}:${siteId ?? ""}`}))`;
 };
 
-const enqueueUnless = (blocking: Prisma.JobWhereInput) => {
+const lockBlockingJobs = (
+  kind: JobKind,
+  siteId: string | undefined,
+  statuses: ReadonlyArray<JobStatus>,
+  tx: Prisma.TransactionClient,
+) => tx.$queryRaw<Array<{ id: string }>>`
+  SELECT id FROM "Job"
+  WHERE kind::text = ${kind}
+    AND status::text IN (${Prisma.join(statuses)})
+    ${siteId === undefined ? Prisma.empty : Prisma.sql`AND "siteId" = ${siteId}`}
+  FOR UPDATE`;
+
+const enqueueUnless = (statuses: ReadonlyArray<JobStatus>) => {
   const insert = async <K extends JobKind>(
     input: EnqueueInput<K>,
     tx: Prisma.TransactionClient,
   ) => {
     await lockJobs(input.kind, input.siteId, tx);
 
-    const busy = await tx.job.count({
-      where: { ...blocking, kind: input.kind, siteId: input.siteId },
-    });
+    const busy = await lockBlockingJobs(input.kind, input.siteId, statuses, tx);
 
-    return busy > 0 ? null : enqueue(tx, input);
+    return busy.length > 0 ? null : enqueue(tx, input);
   };
 
   return <K extends JobKind>(
@@ -75,8 +79,8 @@ const enqueueUnless = (blocking: Prisma.JobWhereInput) => {
   ) => (tx === undefined ? prisma.$transaction((db) => insert(input, db)) : insert(input, tx));
 };
 
-export const enqueueUnlessInFlight = enqueueUnless(inFlight);
-export const enqueueUnlessQueued = enqueueUnless({ status: JobStatus.QUEUED });
+export const enqueueUnlessInFlight = enqueueUnless(inFlight.status.in);
+export const enqueueUnlessQueued = enqueueUnless([JobStatus.QUEUED]);
 
 type CompletedJob<K extends JobKind> = Omit<EnqueueInput<K>, "delayMs"> & {
   finishedAt: Date;
