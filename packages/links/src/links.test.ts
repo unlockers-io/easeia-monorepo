@@ -1,9 +1,12 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
 import {
   JobKind,
   LinkSource,
   LinkType,
   PostStatus,
   createPrismaClient,
+  type Prisma,
   type SiteLanguage,
 } from "@repo/db";
 import { countJobs } from "@repo/jobs";
@@ -82,6 +85,44 @@ const bodyOf = async (id: string): Promise<string> => {
 
   return post.body;
 };
+
+const waitUntilBlockedBy = async (holder: number): Promise<void> => {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    const [row] = await prisma.$queryRaw<Array<{ waiting: bigint }>>`
+      SELECT count(*) AS waiting FROM pg_stat_activity WHERE ${holder}::int = ANY(pg_blocking_pids(pid))`;
+
+    if ((row?.waiting ?? 0n) > 0n) {
+      return;
+    }
+
+    await sleep(25);
+  }
+
+  throw new Error(`Nothing waited on backend ${holder}`);
+};
+
+const settled = async <T>(work: () => Promise<T>): Promise<T | Error> => {
+  try {
+    return await work();
+  } catch (error) {
+    return error instanceof Error ? error : new Error(String(error));
+  }
+};
+
+const holdingSuggestion = async <T>(
+  id: string,
+  waiter: () => Promise<T>,
+  write: Prisma.LinkUpdateInput,
+): Promise<{ result: Promise<T | Error> }> =>
+  prisma.$transaction(async (tx) => {
+    const [backend] = await tx.$queryRaw<Array<{ pid: number }>>`SELECT pg_backend_pid() AS pid`;
+    await tx.$executeRaw`SELECT id FROM "Link" WHERE id = ${id} FOR UPDATE`;
+    const result = settled(waiter);
+    await waitUntilBlockedBy(backend?.pid ?? 0);
+    await tx.link.update({ data: write, where: { id } });
+
+    return { result };
+  });
 
 const inboundOf = async (id: string): Promise<number> => {
   const counts = await countInternalInboundLinks(prisma, [id]);
@@ -278,6 +319,34 @@ describe.runIf(withDatabaseAndRedis)("Link module", () => {
       SuggestionAppliedError,
     );
     expect(await inboundOf(sibling)).toBe(1);
+  });
+
+  it("refuses a reject that waited on an approval of the same suggestion", async () => {
+    const { internal } = await suggestFromSource();
+
+    const { result } = await holdingSuggestion(
+      internal.id,
+      () => rejectSuggestion(prisma, internal.id),
+      { approved: true },
+    );
+
+    expect(await result).toBeInstanceOf(SuggestionAppliedError);
+    expect(await prisma.link.findUniqueOrThrow({ where: { id: internal.id } })).toMatchObject({
+      approved: true,
+    });
+  });
+
+  it("writes the anchor an edit committed while the approval waited", async () => {
+    const { internal } = await suggestFromSource();
+
+    const { result } = await holdingSuggestion(
+      internal.id,
+      () => approveSuggestion(prisma, internal.id),
+      { anchorText: "Edited anchor" },
+    );
+
+    expect(await result).toMatchObject({ anchorText: "Edited anchor", approved: true });
+    expect(await bodyOf(source)).toContain(`- [Edited anchor](${urlOf("alpha", "sibling")})`);
   });
 
   it("returns the pending suggestion instead of suggesting the same pair twice", async () => {

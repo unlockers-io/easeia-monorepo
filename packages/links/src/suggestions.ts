@@ -1,5 +1,5 @@
 import type { SuggestionListQuery } from "@repo/api-types";
-import { type Link, LinkSource, pageOf, type Prisma, type PrismaClient } from "@repo/db";
+import { type Link, LinkSource, pageOf, Prisma, type PrismaClient } from "@repo/db";
 
 import { editPostBody } from "./body";
 import { SuggestionAppliedError, SuggestionNotFoundError } from "./errors";
@@ -57,11 +57,22 @@ export const listSuggestions = async (
 const approve = async (
   prisma: PrismaClient,
   fromPostId: string,
-  links: ReadonlyArray<Link>,
+  ids: ReadonlyArray<string>,
   tx: Prisma.TransactionClient,
-): Promise<void> => {
+): Promise<Array<Link>> => {
+  if (ids.length === 0) {
+    return [];
+  }
+
+  await tx.$executeRaw`SELECT id FROM "Post" WHERE id = ${fromPostId} FOR UPDATE`;
+  await tx.$executeRaw`SELECT id FROM "Link" WHERE id IN (${Prisma.join(ids)}) FOR UPDATE`;
+
+  const links = await tx.link.findMany({
+    where: { fromPostId, id: { in: [...ids] }, source: LinkSource.SUGGESTED },
+  });
+
   if (links.length === 0) {
-    return;
+    return [];
   }
 
   await editPostBody(
@@ -75,6 +86,8 @@ const approve = async (
     data: { approved: true },
     where: { id: { in: links.map((link) => link.id) } },
   });
+
+  return links;
 };
 
 const requireSuggestion = async (prisma: PrismaClient, id: string): Promise<Link> => {
@@ -88,8 +101,12 @@ const requireSuggestion = async (prisma: PrismaClient, id: string): Promise<Link
 };
 
 export const approveSuggestion = async (prisma: PrismaClient, id: string): Promise<Link> => {
-  const link = await requireSuggestion(prisma, id);
-  await prisma.$transaction((tx) => approve(prisma, link.fromPostId, [link], tx));
+  const { fromPostId } = await requireSuggestion(prisma, id);
+  const [link] = await prisma.$transaction((tx) => approve(prisma, fromPostId, [id], tx));
+
+  if (link === undefined) {
+    throw new SuggestionNotFoundError(id);
+  }
 
   return { ...link, approved: true };
 };
@@ -100,29 +117,27 @@ export const approveSuggestions = async (
   ids: ReadonlyArray<string>,
   tx?: Prisma.TransactionClient,
 ): Promise<void> => {
-  const run = async (db: Prisma.TransactionClient) => {
-    const links = await db.link.findMany({
-      where: { fromPostId, id: { in: [...ids] }, source: LinkSource.SUGGESTED },
-    });
-
-    await approve(prisma, fromPostId, links, db);
-  };
-
-  await (tx === undefined ? prisma.$transaction(run) : run(tx));
+  await (tx === undefined
+    ? prisma.$transaction((db) => approve(prisma, fromPostId, ids, db))
+    : approve(prisma, fromPostId, ids, tx));
 };
 
 const reviseUnappliedSuggestion = async (
   prisma: PrismaClient,
   id: string,
-  data: Prisma.LinkUpdateInput,
+  data: Prisma.LinkUpdateManyMutationInput,
 ): Promise<Link> => {
-  const link = await requireSuggestion(prisma, id);
+  const [link] = await prisma.link.updateManyAndReturn({
+    data,
+    where: { id, OR: [{ approved: null }, { approved: false }], source: LinkSource.SUGGESTED },
+  });
 
-  if (link.approved === true) {
+  if (link === undefined) {
+    await requireSuggestion(prisma, id);
     throw new SuggestionAppliedError(id);
   }
 
-  return prisma.link.update({ data, where: { id } });
+  return link;
 };
 
 export const rejectSuggestion = (prisma: PrismaClient, id: string): Promise<Link> =>
