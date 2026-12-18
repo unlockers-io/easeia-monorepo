@@ -1,3 +1,5 @@
+import { setTimeout as sleep } from "node:timers/promises";
+
 import { JobKind, JobStatus, createPrismaClient } from "@repo/db";
 import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
@@ -10,6 +12,21 @@ import { closeJobs, dispatchPendingJobs } from "./worker";
 import { enqueue, enqueueUnlessQueued } from "./index";
 
 const prisma = createPrismaClient(process.env.DATABASE_URL ?? "");
+
+const waitUntilBlockedBy = async (holder: number): Promise<void> => {
+  for (let attempt = 0; attempt < 80; attempt += 1) {
+    const [row] = await prisma.$queryRaw<Array<{ waiting: bigint }>>`
+      SELECT count(*) AS waiting FROM pg_stat_activity WHERE ${holder}::int = ANY(pg_blocking_pids(pid))`;
+
+    if ((row?.waiting ?? 0n) > 0n) {
+      return;
+    }
+
+    await sleep(25);
+  }
+
+  throw new Error(`Nothing waited on backend ${holder}`);
+};
 
 describe.runIf(process.env.TEST_DATABASE === "true" && process.env.TEST_REDIS === "true")(
   "durable dispatch",
@@ -84,6 +101,32 @@ describe.runIf(process.env.TEST_DATABASE === "true" && process.env.TEST_REDIS ==
       expect(await enqueueUnlessQueued(prisma, input)).toBeNull();
       await dispatchPendingJobs(prisma);
       expect(await queueFor(kind).getJob(row.id)).toBeDefined();
+    });
+
+    it("keeps a coalesced Job queued until the transaction that joined it commits", async () => {
+      const row = await record();
+      const events: Array<string> = [];
+
+      const { start } = await prisma.$transaction(async (tx) => {
+        const [backend] = await tx.$queryRaw<
+          Array<{ pid: number }>
+        >`SELECT pg_backend_pid() AS pid`;
+
+        expect(await enqueueUnlessQueued(prisma, input, tx)).toBeNull();
+
+        const running = (async () => {
+          await prisma.job.update({ data: { status: JobStatus.RUNNING }, where: { id: row.id } });
+          events.push("running");
+        })();
+
+        await waitUntilBlockedBy(backend?.pid ?? 0);
+        events.push("commit");
+
+        return { start: running };
+      });
+
+      await start;
+      expect(events).toEqual(["commit", "running"]);
     });
 
     it("rolls back an intent with its enclosing transaction", async () => {
